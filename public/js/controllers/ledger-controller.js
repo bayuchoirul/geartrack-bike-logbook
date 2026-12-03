@@ -5,6 +5,7 @@ import { STATUS_STYLES } from '../core/constants.js';
 import { buildComponentRuleMatrix } from '../domain/component-rules.js';
 import { filterLedgerEntries, summarizeMaintenanceLedger } from '../domain/maintenance-ledger.js';
 import {
+  buildBikeOptions,
   closeResponsiveModal,
   escapeHtml,
   openResponsiveModal,
@@ -12,6 +13,7 @@ import {
   renderLedgerRecords,
   renderLedgerSummaryCards,
   setButtonLoading,
+  setFormFieldValue,
   showToast,
 } from '../ui/ui-bindings.js';
 import {
@@ -195,19 +197,14 @@ function render() {
   const activeBikes = getActiveBikes();
 
   if (filterBike) {
-    filterBike.innerHTML = [
-      `<option value="">${escapeHtml(t('ledger.filter_all_bikes'))}</option>`,
-      ...activeBikes.map(
-        (bike) =>
-          `<option value="${escapeHtml(bike.id)}" ${bike.id === state.selectedBikeId ? 'selected' : ''}>${escapeHtml(bike.name)}</option>`
-      ),
-    ].join('');
+    filterBike.innerHTML = buildBikeOptions(activeBikes, {
+      selectedId: state.selectedBikeId,
+      allLabelKey: 'ledger.filter_all_bikes',
+    });
   }
 
   if (entryBike) {
-    entryBike.innerHTML = activeBikes
-      .map((bike) => `<option value="${escapeHtml(bike.id)}">${escapeHtml(bike.name)}</option>`)
-      .join('');
+    entryBike.innerHTML = buildBikeOptions(activeBikes);
   }
 
   const filteredEntries = getFilteredEntries();
@@ -223,21 +220,13 @@ function fillEntryForm(entry) {
   );
   if (!form) return;
 
-  /** @param {string} name @param {string} value */
-  const setValue = (name, value) => {
-    const field = /** @type {HTMLInputElement | HTMLSelectElement | null} */ (
-      form.elements.namedItem(name)
-    );
-    if (field) field.value = value;
-  };
-
-  setValue('id', entry.id);
-  setValue('bikeId', entry.bikeId);
-  setValue('date', entry.date);
-  setValue('title', entry.title);
-  setValue('category', entry.category);
-  setValue('cost', String(entry.cost));
-  setValue('distanceKm', entry.distanceKm !== null ? String(entry.distanceKm) : '');
+  setFormFieldValue(form, 'id', entry.id);
+  setFormFieldValue(form, 'bikeId', entry.bikeId);
+  setFormFieldValue(form, 'date', entry.date);
+  setFormFieldValue(form, 'title', entry.title);
+  setFormFieldValue(form, 'category', entry.category);
+  setFormFieldValue(form, 'cost', entry.cost);
+  setFormFieldValue(form, 'distanceKm', entry.distanceKm);
 }
 
 /** @param {{ session: UserSession }} ctx */

@@ -6,7 +6,7 @@
   <title>GearTrack — Masuk</title>
   <link rel="stylesheet" href="/css/telemetry.css" />
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+<body class="min-h-dvh bg-slate-950 text-slate-100 flex flex-col">
   <div id="app-shell"></div>
 
   <main class="flex-1 flex items-center justify-center px-4 py-10">
@@ -22,7 +22,7 @@
 
       <div class="grid grid-cols-3 gap-1 rounded-xl bg-slate-950 p-1 border border-slate-800">
         <button type="button" data-auth-tab="signin" data-i18n="login.tab_signin"
-          class="rounded-lg py-2 text-xs font-semibold bg-pink-600 text-white transition">
+          class="flex min-h-11 items-center justify-center rounded-lg py-2 text-xs font-semibold bg-pink-600 text-white transition">
           Masuk
         </button>
         <button type="button" data-auth-tab="signup" data-i18n="login.tab_signup"
@@ -47,7 +47,7 @@
             autocomplete="email"
             required
             placeholder="nama@email.com"
-            class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-pink-500 focus:outline-none" />
+            class="field-input" />
         </div>
 
         <div id="group-auth-password" class="space-y-1.5">
@@ -61,14 +61,14 @@
             autocomplete="current-password"
             required
             placeholder="••••••••"
-            class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-pink-500 focus:outline-none" />
+            class="field-input" />
         </div>
 
         <button
           type="submit"
           id="btn-auth-submit"
           data-i18n="login.submit_signin"
-          class="w-full rounded-xl bg-pink-600 px-4 py-3 text-sm font-semibold text-white hover:bg-pink-500 transition">
+          class="w-full btn-primary">
           Masuk Sekarang
         </button>
       </form>

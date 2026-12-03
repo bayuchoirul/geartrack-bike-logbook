@@ -1,7 +1,13 @@
 // public/js/controllers/log-activity-controller.js
 import { createPageController } from './app-controller.js';
 import { t } from '../core/i18n.js';
-import { escapeHtml, populateCategoryOptions, setButtonLoading, showToast } from '../ui/ui-bindings.js';
+import {
+  buildBikeOptions,
+  populateCategoryOptions,
+  setButtonLoading,
+  setFormFieldValue,
+  showToast,
+} from '../ui/ui-bindings.js';
 import { createActivityLog, createLedgerEntry, fetchUserBikes } from '../services/telemetry-service.js';
 import { parseActivityFile } from '../domain/activity-file-parser.js';
 
@@ -20,7 +26,7 @@ const state = {
 function render() {
   document.querySelectorAll('[data-log-tab]').forEach((btn) => {
     const active = btn.getAttribute('data-log-tab') === state.activeTab;
-    btn.className = `rounded-xl py-2.5 text-xs sm:text-sm font-semibold transition ${
+    btn.className = `flex min-h-11 items-center justify-center rounded-xl py-2.5 text-xs font-semibold transition ${
       active ? 'bg-pink-600 text-white' : 'text-slate-400 hover:text-white'
     }`;
   });
@@ -30,30 +36,12 @@ function render() {
     .getElementById('panel-log-maintenance')
     ?.classList.toggle('hidden', state.activeTab !== 'maintenance');
 
-  const optionsHtml = state.bikes
-    .filter((b) => !b.isArchived)
-    .map((b) => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`)
-    .join('');
+  const optionsHtml = buildBikeOptions(state.bikes);
 
   ['ride-bike', 'maint-bike'].forEach((selectId) => {
     const el = document.getElementById(selectId);
     if (el) el.innerHTML = optionsHtml;
   });
-}
-
-/**
- * Mengisi input di dalam #form-log-ride berdasarkan atribut `name` yang dipakai FormData.
- * @param {HTMLFormElement} form
- * @param {string} fieldName
- * @param {string} value
- */
-function setFormFieldValue(form, fieldName, value) {
-  const el = /** @type {HTMLInputElement | HTMLTextAreaElement | null} */ (
-    form.elements.namedItem(fieldName)
-  );
-  if (el && value !== '') {
-    el.value = value;
-  }
 }
 
 /** @param {{ session: UserSession }} ctx */

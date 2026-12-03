@@ -150,7 +150,7 @@ export function renderBikeCards(bikes, selectedBikeId = '', containerId = 'bike-
                 type="button"
                 data-action="edit-bike"
                 data-id="${escapeHtml(bike.id)}"
-                class="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800">
+                class="inline-flex min-h-9 items-center rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800">
                 ${escapeHtml(t('common.edit'))}
               </button>
             </div>
@@ -234,14 +234,14 @@ export function renderWearCards(items, options = {}) {
               type="button"
               data-action="edit-component"
               data-id="${escapeHtml(item.id)}"
-              class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800">
+              class="inline-flex min-h-9 items-center rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800">
               ${escapeHtml(t('common.edit'))}
             </button>
             <button
               type="button"
               data-action="delete-component"
               data-id="${escapeHtml(item.id)}"
-              class="rounded-lg border border-rose-500/30 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/10">
+              class="inline-flex min-h-9 items-center rounded-lg border border-rose-500/30 px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/10">
               ${escapeHtml(t('common.delete'))}
             </button>
           </div>`
@@ -317,6 +317,45 @@ export function populateCategoryOptions(selectId, allLabelKey = '') {
 }
 
 /**
+ * Menyusun opsi <option> sepeda dari satu sumber data untuk semua halaman.
+ * @param {Bike[]} bikes
+ * @param {{ selectedId?: string, allLabelKey?: string, includeArchived?: boolean }} [options]
+ * @returns {string}
+ */
+export function buildBikeOptions(bikes, options = {}) {
+  const { selectedId = '', allLabelKey = '', includeArchived = false } = options;
+  const list = (Array.isArray(bikes) ? bikes : []).filter(
+    (bike) => includeArchived || !bike.isArchived
+  );
+
+  const head = allLabelKey ? `<option value="">${escapeHtml(t(allLabelKey))}</option>` : '';
+
+  return (
+    head +
+    list
+      .map(
+        (bike) =>
+          `<option value="${escapeHtml(bike.id)}" ${bike.id === selectedId ? 'selected' : ''}>${escapeHtml(bike.name)}</option>`
+      )
+      .join('')
+  );
+}
+
+/**
+ * Mengisi nilai field form berdasarkan atribut `name`.
+ * @param {HTMLFormElement | null} form
+ * @param {string} name
+ * @param {string | number | null | undefined} value
+ */
+export function setFormFieldValue(form, name, value) {
+  if (!form) return;
+  const field = /** @type {HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null} */ (
+    form.elements.namedItem(name)
+  );
+  if (field) field.value = value === null || value === undefined ? '' : String(value);
+}
+
+/**
  * @param {LedgerSummary} summary
  * @param {string} [containerId]
  */
@@ -383,14 +422,14 @@ export function renderLedgerRecords(entries, containerId = 'ledger-records') {
             type="button"
             data-action="edit-entry"
             data-id="${escapeHtml(entry.id)}"
-            class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800">
+            class="inline-flex min-h-9 items-center rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800">
             ${escapeHtml(t('common.edit'))}
           </button>
           <button
             type="button"
             data-action="delete-entry"
             data-id="${escapeHtml(entry.id)}"
-            class="rounded-lg border border-rose-500/30 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/10">
+            class="inline-flex min-h-9 items-center rounded-lg border border-rose-500/30 px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/10">
             ${escapeHtml(t('common.delete'))}
           </button>
         </div>
@@ -425,14 +464,14 @@ export function renderLedgerRecords(entries, containerId = 'ledger-records') {
               type="button"
               data-action="edit-entry"
               data-id="${escapeHtml(entry.id)}"
-              class="rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-800">
+              class="inline-flex min-h-9 items-center rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800">
               ${escapeHtml(t('common.edit'))}
             </button>
             <button
               type="button"
               data-action="delete-entry"
               data-id="${escapeHtml(entry.id)}"
-              class="rounded-lg border border-rose-500/30 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-500/10">
+              class="inline-flex min-h-9 items-center rounded-lg border border-rose-500/30 px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/10">
               ${escapeHtml(t('common.delete'))}
             </button>
           </div>

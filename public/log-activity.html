@@ -6,7 +6,7 @@
   <title>GearTrack — Catat Aktivitas & Servis</title>
   <link rel="stylesheet" href="/css/telemetry.css" />
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 pb-24 md:pb-12">
+<body class="min-h-dvh bg-slate-950 text-slate-100 pb-safe-nav md:pb-12">
   <div id="app-shell"></div>
 
   <main class="max-w-2xl mx-auto px-4 pt-6 space-y-6">
@@ -21,7 +21,7 @@
 
     <div class="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-800 bg-slate-900 p-1.5">
       <button type="button" data-log-tab="ride" data-i18n="log.tab_ride"
-        class="rounded-xl py-2.5 text-xs sm:text-sm font-semibold bg-pink-600 text-white transition">
+        class="flex min-h-11 items-center justify-center rounded-xl py-2.5 text-xs font-semibold bg-pink-600 text-white transition">
         Aktivitas Bersepeda
       </button>
       <button type="button" data-log-tab="maintenance" data-i18n="log.tab_maintenance"
@@ -59,7 +59,7 @@
               id="ride-bike"
               name="bikeId"
               required
-              class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-pink-500 focus:outline-none">
+              class="field-input">
             </select>
           </div>
 
@@ -72,7 +72,7 @@
               name="date"
               type="date"
               required
-              class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-pink-500 focus:outline-none" />
+              class="field-input" />
           </div>
         </div>
 
@@ -87,7 +87,7 @@
             required
             data-i18n-placeholder="log.ride_title_ph"
             placeholder="Contoh: Morning Loop Puncak"
-            class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-pink-500 focus:outline-none" />
+            class="field-input" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -103,7 +103,7 @@
               min="0.1"
               required
               placeholder="45.5"
-              class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-pink-500 focus:outline-none" />
+              class="field-input" />
           </div>
 
           <div class="space-y-1.5">
@@ -117,7 +117,7 @@
               step="1"
               min="0"
               placeholder="95"
-              class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-pink-500 focus:outline-none" />
+              class="field-input" />
           </div>
 
           <div class="space-y-1.5">
@@ -131,7 +131,7 @@
               step="1"
               min="0"
               placeholder="420"
-              class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-pink-500 focus:outline-none" />
+              class="field-input" />
           </div>
         </div>
 
@@ -143,14 +143,14 @@
             id="ride-notes"
             name="notes"
             rows="2"
-            class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-pink-500 focus:outline-none"></textarea>
+            class="field-input"></textarea>
         </div>
 
         <button
           type="submit"
           id="btn-submit-ride"
           data-i18n="log.submit_ride"
-          class="w-full rounded-xl bg-pink-600 px-4 py-3 text-sm font-semibold text-white hover:bg-pink-500 transition">
+          class="w-full btn-primary">
           Simpan Aktivitas
         </button>
       </form>
@@ -167,7 +167,7 @@
               id="maint-bike"
               name="bikeId"
               required
-              class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-pink-500 focus:outline-none">
+              class="field-input">
             </select>
           </div>
 
@@ -180,7 +180,7 @@
               name="date"
               type="date"
               required
-              class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-pink-500 focus:outline-none" />
+              class="field-input" />
           </div>
         </div>
 
@@ -195,7 +195,7 @@
             required
             data-i18n-placeholder="log.maint_title_ph"
             placeholder="Contoh: Ganti Rantai Shimano 105"
-            class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-pink-500 focus:outline-none" />
+            class="field-input" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -206,7 +206,7 @@
             <select
               id="maint-category"
               name="category"
-              class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-pink-500 focus:outline-none">
+              class="field-input">
             </select>
           </div>
 
@@ -222,7 +222,7 @@
               min="0"
               required
               placeholder="350000"
-              class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-pink-500 focus:outline-none" />
+              class="field-input" />
           </div>
 
           <div class="space-y-1.5">
@@ -236,7 +236,7 @@
               step="0.1"
               min="0"
               placeholder="7250"
-              class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-pink-500 focus:outline-none" />
+              class="field-input" />
           </div>
         </div>
 
@@ -244,7 +244,7 @@
           type="submit"
           id="btn-submit-maint"
           data-i18n="log.submit_maint"
-          class="w-full rounded-xl bg-pink-600 px-4 py-3 text-sm font-semibold text-white hover:bg-pink-500 transition">
+          class="w-full btn-primary">
           Simpan Catatan Biaya
         </button>
       </form>

@@ -50,8 +50,8 @@ export function initAppShell(options = {}) {
         const active = isCurrentRoute(item.href);
         const cls = active ? 'text-pink-500 font-semibold' : 'text-slate-400';
         return `
-          <a href="${item.href}" class="flex flex-col items-center justify-center flex-1 py-2 text-xs ${cls}">
-            <span class="text-base leading-none mb-1">${item.icon}</span>
+          <a href="${item.href}" class="flex flex-col items-center justify-center gap-0.5 flex-1 min-h-[3.5rem] py-1.5 text-[10px] font-medium leading-tight ${cls}">
+            <span class="text-base leading-none">${item.icon}</span>
             <span data-i18n="${item.key}">${t(item.key)}</span>
           </a>`;
       }).join('')
@@ -65,7 +65,7 @@ export function initAppShell(options = {}) {
     : '';
 
   mount.innerHTML = `
-    <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <header class="sticky top-0 z-40 pt-safe bg-slate-900/95 backdrop-blur border-b border-slate-800">
       <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
         <a href="${showNav ? '/' : '/login'}" class="font-bold tracking-tight text-white flex items-center gap-2">
           <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>

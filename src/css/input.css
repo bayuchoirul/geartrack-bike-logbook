@@ -5,15 +5,98 @@
 @layer base {
   html {
     color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply bg-slate-950 text-slate-100 antialiased selection:bg-pink-500/30 selection:text-pink-200;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+  }
+
+  button,
+  a,
+  [role='button'],
+  select,
+  input[type='checkbox'] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* iOS Safari memperbesar halaman saat input berukuran di bawah 16px difokuskan. */
+  @media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-slate-800 bg-slate-900/80;
+  }
+
+  .field-label {
+    @apply block text-xs font-medium text-slate-300;
+  }
+
+  .field-input {
+    @apply w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-base text-white placeholder-slate-500 focus:border-pink-500 focus:outline-none sm:text-sm;
+    min-height: 2.75rem;
+  }
+
+  .filter-control {
+    @apply w-full rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 text-base text-slate-200 focus:border-pink-500 focus:outline-none sm:text-sm;
+    min-height: 2.75rem;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-pink-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-pink-500 disabled:opacity-60;
+    min-height: 2.75rem;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:bg-slate-800 disabled:opacity-60;
+    min-height: 2.75rem;
+  }
+
+  .icon-btn {
+    @apply inline-flex items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white;
+    height: 2.75rem;
+    width: 2.75rem;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[11px] font-semibold text-slate-300;
+  }
+
+  .modal-backdrop {
+    @apply fixed inset-0 z-50 hidden items-end justify-center bg-slate-950/80 backdrop-blur-sm p-0 md:items-center md:p-4;
+  }
+
+  .modal-sheet {
+    @apply w-full space-y-4 rounded-t-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl md:max-w-md md:rounded-2xl sm:p-6;
+    max-height: 90vh;
+    max-height: 90dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
 @layer utilities {
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .pb-safe-nav {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
   }
 }

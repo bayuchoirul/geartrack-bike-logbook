@@ -3,13 +3,14 @@ import { createPageController } from './app-controller.js';
 import { t } from '../core/i18n.js';
 import { summarizeBikeComponents } from '../domain/component-wear.js';
 import {
+  buildBikeOptions,
   closeResponsiveModal,
-  escapeHtml,
   openResponsiveModal,
   populateCategoryOptions,
   renderBikeCards,
   renderComponentWearList,
   setButtonLoading,
+  setFormFieldValue,
   showToast,
   updateAttentionBadge,
 } from '../ui/ui-bindings.js';
@@ -39,10 +40,7 @@ const state = {
  * @param {string | number} value
  */
 function setInputValue(form, name, value) {
-  const field = /** @type {HTMLInputElement | HTMLSelectElement | null} */ (
-    form.elements.namedItem(name)
-  );
-  if (field) field.value = String(value);
+  setFormFieldValue(form, name, value);
 }
 
 function render() {
@@ -51,12 +49,10 @@ function render() {
     state.selectedBikeId = firstActive.id;
   }
 
-  const bikeOptions = state.bikes
-    .map(
-      (b) =>
-        `<option value="${escapeHtml(b.id)}" ${b.id === state.selectedBikeId ? 'selected' : ''}>${escapeHtml(b.name)}</option>`
-    )
-    .join('');
+  const bikeOptions = buildBikeOptions(state.bikes, {
+    selectedId: state.selectedBikeId,
+    includeArchived: true,
+  });
 
   ['filter-garage-bike', 'comp-bike'].forEach((id) => {
     const el = document.getElementById(id);

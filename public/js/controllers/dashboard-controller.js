@@ -6,6 +6,7 @@ import { summarizeBikeComponents } from '../domain/component-wear.js';
 import { summarizeMaintenanceLedger } from '../domain/maintenance-ledger.js';
 import { buildMaintenanceForecast } from '../domain/maintenance-forecast.js';
 import {
+  buildBikeOptions,
   escapeHtml,
   formatDate,
   renderServiceForecast,
@@ -57,14 +58,10 @@ function render() {
     document.getElementById('dashboard-bike-filter')
   );
   if (filterSelect) {
-    const activeBikes = state.bikes.filter((bike) => !bike.isArchived);
-    filterSelect.innerHTML = [
-      `<option value="">${escapeHtml(t('dashboard.all_bikes'))}</option>`,
-      ...activeBikes.map(
-        (bike) =>
-          `<option value="${escapeHtml(bike.id)}" ${bike.id === state.selectedBikeId ? 'selected' : ''}>${escapeHtml(bike.name)}</option>`
-      ),
-    ].join('');
+    filterSelect.innerHTML = buildBikeOptions(state.bikes, {
+      selectedId: state.selectedBikeId,
+      allLabelKey: 'dashboard.all_bikes',
+    });
   }
 
   const targetBikes = state.selectedBikeId

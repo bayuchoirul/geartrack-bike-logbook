@@ -20,7 +20,7 @@ function getSubmitKey() {
 function render() {
   document.querySelectorAll('[data-auth-tab]').forEach((btn) => {
     const active = btn.getAttribute('data-auth-tab') === state.mode;
-    btn.className = `rounded-lg py-2 text-xs font-semibold transition ${
+    btn.className = `flex min-h-11 items-center justify-center rounded-lg py-2 text-xs font-semibold transition ${
       active ? 'bg-pink-600 text-white' : 'text-slate-400 hover:text-white'
     }`;
   });

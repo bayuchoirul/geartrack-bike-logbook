@@ -6,7 +6,7 @@
   <title>GearTrack — Dashboard Telemetri</title>
   <link rel="stylesheet" href="/css/telemetry.css" />
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 pb-24 md:pb-12">
+<body class="min-h-dvh bg-slate-950 text-slate-100 pb-safe-nav md:pb-12">
   <div id="app-shell"></div>
 
   <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
@@ -24,7 +24,7 @@
         <select
           id="dashboard-bike-filter"
           aria-label="Filter sepeda"
-          class="w-full sm:w-48 rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 text-xs sm:text-sm text-slate-200 focus:border-pink-500 focus:outline-none">
+          class="filter-control sm:w-48">
           <option value="" data-i18n="dashboard.all_bikes">Semua Armada</option>
         </select>
 
@@ -39,7 +39,7 @@
         <a
           href="/log-activity"
           data-i18n="dashboard.quick_log"
-          class="text-center rounded-xl bg-pink-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-pink-500 transition">
+          class="btn-primary w-full sm:w-auto">
           + Catat Aktivitas
         </a>
       </div>

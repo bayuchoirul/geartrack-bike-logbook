@@ -7,6 +7,7 @@ import {
   summarizeActivities,
 } from '../domain/activity-history.js';
 import {
+  buildBikeOptions,
   escapeHtml,
   renderActivityHistory,
   renderMonthlyDistanceChart,
@@ -59,13 +60,10 @@ function renderBikeFilter() {
   if (!select) return;
 
   const activeBikes = state.bikes.filter((bike) => !bike.isArchived);
-  select.innerHTML = [
-    `<option value="">${escapeHtml(t('dashboard.all_bikes'))}</option>`,
-    ...activeBikes.map(
-      (bike) =>
-        `<option value="${escapeHtml(bike.id)}" ${bike.id === state.selectedBikeId ? 'selected' : ''}>${escapeHtml(bike.name)}</option>`
-    ),
-  ].join('');
+  select.innerHTML = buildBikeOptions(activeBikes, {
+    selectedId: state.selectedBikeId,
+    allLabelKey: 'dashboard.all_bikes',
+  });
 }
 
 function renderPeriodFilter() {
