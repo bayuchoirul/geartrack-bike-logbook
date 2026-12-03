@@ -1,5 +1,5 @@
 // public/js/ui/ui-bindings.js
-import { formatCurrency, formatNumber, getLang, t } from '../core/i18n.js';
+import { formatCurrency, formatDuration, formatNumber, getLang, t } from '../core/i18n.js';
 import { COMPONENT_CATEGORIES, getWearStatus, STATUS_STYLES } from '../core/constants.js';
 
 /**
@@ -7,6 +7,8 @@ import { COMPONENT_CATEGORIES, getWearStatus, STATUS_STYLES } from '../core/cons
  * @typedef {import('../types/models.js').WearMetrics} WearMetrics
  * @typedef {import('../types/models.js').LedgerSummary} LedgerSummary
  * @typedef {import('../types/models.js').LedgerEntry} LedgerEntry
+ * @typedef {import('../types/models.js').ActivityLog} ActivityLog
+ * @typedef {import('../types/models.js').MonthlyDistancePoint} MonthlyDistancePoint
  */
 
 /** @param {unknown} raw @returns {string} */
@@ -517,6 +519,149 @@ export function renderServiceForecast(items, options = {}) {
     .join('');
 
   container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${cardsHtml}</div>`;
+}
+
+/**
+ * Merender riwayat aktivitas dalam bentuk kartu (mobile) dan tabel (desktop).
+ * @param {ActivityLog[]} activities
+ * @param {{ containerId?: string, bikeNames?: Map<string, string> }} [options]
+ */
+export function renderActivityHistory(activities, options = {}) {
+  const { containerId = 'activities-list', bikeNames = new Map() } = options;
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const list = Array.isArray(activities) ? activities : [];
+  if (list.length === 0) {
+    container.innerHTML = buildEmptyState();
+    return;
+  }
+
+  /** @param {ActivityLog} activity @returns {string} */
+  const bikeNameOf = (activity) =>
+    activity.bikeName || bikeNames.get(activity.bikeId) || '';
+
+  const mobileCardsHtml = list
+    .map(
+      (activity) => `
+      <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-2.5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <span>${formatDate(activity.date)}</span>
+              ${
+                bikeNameOf(activity)
+                  ? `<span>•</span><span class="truncate">${escapeHtml(bikeNameOf(activity))}</span>`
+                  : ''
+              }
+            </div>
+            <h4 class="mt-1 text-sm font-semibold text-white truncate">${escapeHtml(activity.title)}</h4>
+          </div>
+          <span class="shrink-0 text-sm font-bold tabular-nums text-pink-400">
+            ${formatNumber(activity.distanceKm, 1)} km
+          </span>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs text-slate-400 tabular-nums">
+          <span>${escapeHtml(formatDuration(activity.durationMinutes))}</span>
+          <span>↑ ${formatNumber(activity.elevationGainM)} m</span>
+        </div>
+      </article>
+    `
+    )
+    .join('');
+
+  const desktopRowsHtml = list
+    .map(
+      (activity) => `
+      <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition">
+        <td class="py-3.5 px-4 text-xs text-slate-300 whitespace-nowrap">${formatDate(activity.date)}</td>
+        <td class="py-3.5 px-4">
+          <div class="text-sm font-medium text-white">${escapeHtml(activity.title)}</div>
+          <div class="text-xs text-slate-400">${escapeHtml(bikeNameOf(activity))}</div>
+        </td>
+        <td class="py-3.5 px-4 text-right text-sm font-semibold tabular-nums text-pink-400 whitespace-nowrap">
+          ${formatNumber(activity.distanceKm, 1)} km
+        </td>
+        <td class="py-3.5 px-4 text-right text-sm tabular-nums text-slate-300 whitespace-nowrap">
+          ${escapeHtml(formatDuration(activity.durationMinutes))}
+        </td>
+        <td class="py-3.5 px-4 text-right text-sm tabular-nums text-slate-300 whitespace-nowrap">
+          ${formatNumber(activity.elevationGainM)} m
+        </td>
+      </tr>
+    `
+    )
+    .join('');
+
+  container.innerHTML = `
+    <div class="space-y-3 md:hidden">
+      ${mobileCardsHtml}
+    </div>
+
+    <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/80">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-slate-800 bg-slate-900 text-xs uppercase tracking-wider text-slate-400">
+            <th class="py-3 px-4 font-semibold">${escapeHtml(t('activities.col_date'))}</th>
+            <th class="py-3 px-4 font-semibold">${escapeHtml(t('activities.col_title'))}</th>
+            <th class="py-3 px-4 font-semibold text-right">${escapeHtml(t('activities.col_distance'))}</th>
+            <th class="py-3 px-4 font-semibold text-right">${escapeHtml(t('activities.col_duration'))}</th>
+            <th class="py-3 px-4 font-semibold text-right">${escapeHtml(t('activities.col_elevation'))}</th>
+          </tr>
+        </thead>
+        <tbody>${desktopRowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+/**
+ * Merender grafik batang jarak tempuh per bulan.
+ * @param {MonthlyDistancePoint[]} series
+ * @param {string} [containerId]
+ */
+export function renderMonthlyDistanceChart(series, containerId = 'activities-trend') {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const points = Array.isArray(series) ? series : [];
+  if (points.length === 0) {
+    container.innerHTML = buildEmptyState();
+    return;
+  }
+
+  const maxKm = Math.max(...points.map((point) => Number(point.distanceKm) || 0), 1);
+  const locale = getLang() === 'id' ? 'id-ID' : 'en-US';
+
+  const barsHtml = points
+    .map((point) => {
+      const distanceKm = Number(point.distanceKm) || 0;
+      const height = Math.max(3, Math.round((distanceKm / maxKm) * 82));
+      const monthLabel = new Intl.DateTimeFormat(locale, { month: 'short' }).format(
+        new Date(`${point.month}-01T00:00:00Z`)
+      );
+
+      return `
+        <div class="flex-1 min-w-0 flex flex-col items-center justify-end gap-1.5 h-full">
+          <span class="text-[10px] font-medium tabular-nums text-slate-300">
+            ${distanceKm > 0 ? formatNumber(distanceKm) : ''}
+          </span>
+          <div
+            class="w-full max-w-[42px] rounded-t-md bg-pink-500/80 hover:bg-pink-400 transition-all duration-300"
+            style="height: ${height}%"
+            title="${escapeHtml(`${monthLabel}: ${formatNumber(distanceKm, 1)} km · ${t('activities.count', { count: point.rideCount })}`)}"></div>
+          <span class="text-[10px] uppercase tracking-wide text-slate-500">${escapeHtml(monthLabel)}</span>
+        </div>
+      `;
+    })
+    .join('');
+
+  container.innerHTML = `
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+      <div class="flex items-end gap-2 h-40">${barsHtml}</div>
+    </div>
+  `;
 }
 
 /** @param {string} modalId */

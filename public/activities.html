@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>GearTrack — Riwayat Aktivitas</title>
+  <link rel="stylesheet" href="/css/telemetry.css" />
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 pb-24 md:pb-12">
+  <div id="app-shell"></div>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+    <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <h1 data-i18n="activities.title" class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+          Riwayat Aktivitas
+        </h1>
+        <p data-i18n="activities.subtitle" class="text-xs sm:text-sm text-slate-400 mt-1">
+          Telusuri seluruh sesi bersepeda, tren jarak bulanan, dan statistik berkendara.
+        </p>
+      </div>
+
+      <a
+        href="/log-activity"
+        data-i18n="activities.quick_log"
+        class="text-center rounded-xl bg-pink-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-pink-500 transition">
+        + Catat Aktivitas
+      </a>
+    </section>
+
+    <section id="activities-summary-cards" aria-label="Ringkasan Aktivitas"></section>
+
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <select
+        id="activities-bike-filter"
+        aria-label="Filter sepeda"
+        class="rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 text-xs sm:text-sm text-slate-200 focus:border-pink-500 focus:outline-none">
+      </select>
+
+      <select
+        id="activities-period-filter"
+        aria-label="Rentang waktu"
+        class="rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 text-xs sm:text-sm text-slate-200 focus:border-pink-500 focus:outline-none">
+      </select>
+
+      <input
+        id="activities-search"
+        type="search"
+        data-i18n-placeholder="activities.filter_search"
+        placeholder="Cari judul atau catatan aktivitas..."
+        class="rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:border-pink-500 focus:outline-none" />
+    </section>
+
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <h2 data-i18n="activities.section_trend" class="text-sm sm:text-base font-semibold text-white">
+          Tren Jarak 6 Bulan
+        </h2>
+        <span id="activities-avg-distance" class="text-xs text-slate-400 tabular-nums"></span>
+      </div>
+      <div id="activities-trend"></div>
+    </section>
+
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <h2 data-i18n="activities.section_list" class="text-sm sm:text-base font-semibold text-white">
+          Daftar Aktivitas
+        </h2>
+        <span id="activities-count" class="text-xs font-medium text-pink-400"></span>
+      </div>
+      <div id="activities-list" aria-label="Daftar Aktivitas"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/js/controllers/activities-controller.js"></script>
+</body>
+</html>

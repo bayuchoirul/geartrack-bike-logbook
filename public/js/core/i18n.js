@@ -15,6 +15,7 @@ export const DICT = {
     'nav.log': 'Catat',
     'nav.garage': 'Garasi',
     'nav.ledger': 'Biaya',
+    'nav.activities': 'Riwayat',
     'common.save': 'Simpan',
     'common.cancel': 'Batal',
     'common.edit': 'Ubah',
@@ -27,6 +28,8 @@ export const DICT = {
     'common.category': 'Kategori',
     'common.date': 'Tanggal',
     'common.notes': 'Catatan (Opsional)',
+    'common.hours_short': 'j',
+    'common.minutes_short': 'mnt',
     'common.error_generic': 'Terjadi kesalahan. Silakan coba lagi.',
     'common.saved_success': 'Data berhasil disimpan.',
     'common.deleted_success': 'Data berhasil dihapus.',
@@ -65,6 +68,32 @@ export const DICT = {
     'dashboard.sync_success': 'Sinkronisasi Strava selesai ({count} aktivitas baru).',
     'dashboard.section_forecast': 'Perkiraan Servis Berikutnya',
     'dashboard.forecast_rate': '{km} km/hari ({days} hari)',
+    'dashboard.view_activities': 'Lihat Semua →',
+
+    'activities.title': 'Riwayat Aktivitas',
+    'activities.subtitle':
+      'Telusuri seluruh sesi bersepeda, tren jarak bulanan, dan statistik berkendara.',
+    'activities.quick_log': '+ Catat Aktivitas',
+    'activities.filter_period': 'Rentang Waktu',
+    'activities.period_30': '30 Hari Terakhir',
+    'activities.period_90': '90 Hari Terakhir',
+    'activities.period_365': '1 Tahun Terakhir',
+    'activities.period_all': 'Semua Waktu',
+    'activities.filter_search': 'Cari judul atau catatan aktivitas...',
+    'activities.kpi_rides': 'Jumlah Aktivitas',
+    'activities.kpi_distance': 'Total Jarak',
+    'activities.kpi_elevation': 'Total Elevasi',
+    'activities.kpi_duration': 'Total Durasi',
+    'activities.section_trend': 'Tren Jarak 6 Bulan',
+    'activities.section_list': 'Daftar Aktivitas',
+    'activities.count': '{count} aktivitas',
+    'activities.col_date': 'Tanggal',
+    'activities.col_title': 'Aktivitas',
+    'activities.col_bike': 'Sepeda',
+    'activities.col_distance': 'Jarak',
+    'activities.col_duration': 'Durasi',
+    'activities.col_elevation': 'Elevasi',
+    'activities.avg_distance': 'Rata-rata {km} km / aktivitas',
 
     'log.title': 'Catat Aktivitas & Servis',
     'log.subtitle': 'Tambahkan sesi bersepeda manual atau catatan perawatan baru.',
@@ -145,6 +174,7 @@ export const DICT = {
     'nav.log': 'Log',
     'nav.garage': 'Garage',
     'nav.ledger': 'Ledger',
+    'nav.activities': 'Rides',
     'common.save': 'Save',
     'common.cancel': 'Cancel',
     'common.edit': 'Edit',
@@ -157,6 +187,8 @@ export const DICT = {
     'common.category': 'Category',
     'common.date': 'Date',
     'common.notes': 'Notes (Optional)',
+    'common.hours_short': 'h',
+    'common.minutes_short': 'min',
     'common.error_generic': 'Something went wrong. Please try again.',
     'common.saved_success': 'Saved successfully.',
     'common.deleted_success': 'Deleted successfully.',
@@ -195,6 +227,32 @@ export const DICT = {
     'dashboard.sync_success': 'Strava sync complete ({count} new activities).',
     'dashboard.section_forecast': 'Upcoming Service Forecast',
     'dashboard.forecast_rate': '{km} km/day ({days} days)',
+    'dashboard.view_activities': 'View All →',
+
+    'activities.title': 'Ride History',
+    'activities.subtitle':
+      'Browse every ride, monthly distance trends, and riding statistics.',
+    'activities.quick_log': '+ Log Activity',
+    'activities.filter_period': 'Time Range',
+    'activities.period_30': 'Last 30 Days',
+    'activities.period_90': 'Last 90 Days',
+    'activities.period_365': 'Last 12 Months',
+    'activities.period_all': 'All Time',
+    'activities.filter_search': 'Search ride title or notes...',
+    'activities.kpi_rides': 'Total Rides',
+    'activities.kpi_distance': 'Total Distance',
+    'activities.kpi_elevation': 'Total Elevation',
+    'activities.kpi_duration': 'Total Duration',
+    'activities.section_trend': '6-Month Distance Trend',
+    'activities.section_list': 'Ride List',
+    'activities.count': '{count} rides',
+    'activities.col_date': 'Date',
+    'activities.col_title': 'Ride',
+    'activities.col_bike': 'Bike',
+    'activities.col_distance': 'Distance',
+    'activities.col_duration': 'Duration',
+    'activities.col_elevation': 'Elevation',
+    'activities.avg_distance': 'Avg {km} km / ride',
 
     'log.title': 'Log Activity & Maintenance',
     'log.subtitle': 'Record a manual ride or log a maintenance expense.',
@@ -340,4 +398,18 @@ export function formatCurrency(amount) {
     currency: 'IDR',
     maximumFractionDigits: 0,
   }).format(amount ?? 0);
+}
+
+/**
+ * Memformat durasi menit menjadi teks jam/menit sesuai bahasa aktif.
+ * @param {number | null | undefined} totalMinutes
+ * @returns {string}
+ */
+export function formatDuration(totalMinutes) {
+  const minutes = Math.max(0, Math.round(Number(totalMinutes) || 0));
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+
+  if (hours <= 0) return `${formatNumber(rest)} ${t('common.minutes_short')}`;
+  return `${formatNumber(hours)}${t('common.hours_short')} ${formatNumber(rest)} ${t('common.minutes_short')}`;
 }

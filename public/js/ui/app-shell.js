@@ -11,6 +11,7 @@ import { applyTranslations, getLang, setLang, t } from '../core/i18n.js';
 /** @type {NavItem[]} */
 const NAV_ITEMS = [
   { href: '/', key: 'nav.dashboard', icon: '📊' },
+  { href: '/activities', key: 'nav.activities', icon: '🗺️' },
   { href: '/log-activity', key: 'nav.log', icon: '➕' },
   { href: '/garage', key: 'nav.garage', icon: '🚲' },
   { href: '/ledger', key: 'nav.ledger', icon: '🧾' },

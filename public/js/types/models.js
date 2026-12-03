@@ -40,6 +40,30 @@
  */
 
 /**
+ * @typedef {Object} ActivityFilterOptions
+ * @property {string} [bikeId]
+ * @property {number} [periodDays]
+ * @property {string} [query]
+ */
+
+/**
+ * @typedef {Object} ActivitySummary
+ * @property {number} rideCount
+ * @property {number} totalDistanceKm
+ * @property {number} totalElevationM
+ * @property {number} totalDurationMinutes
+ * @property {number} averageDistanceKm
+ * @property {number} longestRideKm
+ */
+
+/**
+ * @typedef {Object} MonthlyDistancePoint
+ * @property {string} month
+ * @property {number} distanceKm
+ * @property {number} rideCount
+ */
+
+/**
  * @typedef {Object} LedgerEntry
  * @property {string} id
  * @property {string} userId
