@@ -14,13 +14,21 @@
  */
 export function filterLedgerEntries(entries, options = {}) {
   const list = Array.isArray(entries) ? entries : [];
-  const { bikeId, category, startDate, endDate } = options;
+  const { bikeId, category, startDate, endDate, query } = options;
+  const needle = String(query ?? '').trim().toLowerCase();
 
   return list.filter((entry) => {
     if (bikeId && entry.bikeId !== bikeId) return false;
     if (category && entry.category !== category) return false;
     if (startDate && entry.date && entry.date < startDate) return false;
     if (endDate && entry.date && entry.date > endDate) return false;
+    if (
+      needle &&
+      !String(entry.title ?? '').toLowerCase().includes(needle) &&
+      !String(entry.category ?? '').toLowerCase().includes(needle)
+    ) {
+      return false;
+    }
     return true;
   });
 }

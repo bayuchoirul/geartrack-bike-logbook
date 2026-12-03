@@ -1,6 +1,6 @@
 // public/js/ui/ui-bindings.js
 import { formatCurrency, formatNumber, getLang, t } from '../core/i18n.js';
-import { getWearStatus, STATUS_STYLES } from '../core/constants.js';
+import { COMPONENT_CATEGORIES, getWearStatus, STATUS_STYLES } from '../core/constants.js';
 
 /**
  * @typedef {import('../types/models.js').Bike} Bike
@@ -162,19 +162,38 @@ export function renderBikeCards(bikes, selectedBikeId = '', containerId = 'bike-
 }
 
 /**
- * @param {WearMetrics[]} items
- * @param {string} [containerId]
+ * @typedef {Object} WearCardsOptions
+ * @property {string} [containerId]
+ * @property {number} [limit]
+ * @property {boolean} [showBikeName]
+ * @property {boolean} [actions]
  */
-export function renderComponentWearList(items, containerId = 'component-wear-list') {
+
+/**
+ * Merender kartu keausan komponen. Dipakai bersama oleh dasbor dan garasi.
+ * @param {WearMetrics[]} items
+ * @param {WearCardsOptions} [options]
+ */
+export function renderWearCards(items, options = {}) {
+  const {
+    containerId = 'component-wear-list',
+    limit = 0,
+    showBikeName = false,
+    actions = true,
+  } = options;
+
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  if (!Array.isArray(items) || items.length === 0) {
+  const list = Array.isArray(items) ? items : [];
+  const visible = limit > 0 ? list.slice(0, limit) : list;
+
+  if (visible.length === 0) {
     container.innerHTML = buildEmptyState();
     return;
   }
 
-  const cardsHtml = items
+  const cardsHtml = visible
     .map((item) => {
       const status = item.status || getWearStatus(item.wearPercentage);
       const style = STATUS_STYLES[status] ?? STATUS_STYLES.good;
@@ -186,6 +205,7 @@ export function renderComponentWearList(items, containerId = 'component-wear-lis
             <div class="min-w-0">
               <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">
                 ${escapeHtml(item.category)}
+                ${showBikeName && item.bikeName ? ` · ${escapeHtml(item.bikeName)}` : ''}
               </span>
               <h4 class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</h4>
             </div>
@@ -205,7 +225,9 @@ export function renderComponentWearList(items, containerId = 'component-wear-lis
             </span>
           </div>
 
-          <div class="flex items-center justify-end gap-2 border-t border-slate-800/80 pt-2.5">
+          ${
+            actions
+              ? `<div class="flex items-center justify-end gap-2 border-t border-slate-800/80 pt-2.5">
             <button
               type="button"
               data-action="edit-component"
@@ -220,7 +242,9 @@ export function renderComponentWearList(items, containerId = 'component-wear-lis
               class="rounded-lg border border-rose-500/30 px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/10">
               ${escapeHtml(t('common.delete'))}
             </button>
-          </div>
+          </div>`
+              : ''
+          }
         </article>
       `;
     })
@@ -230,38 +254,85 @@ export function renderComponentWearList(items, containerId = 'component-wear-lis
 }
 
 /**
- * @param {LedgerSummary} summary
+ * @param {WearMetrics[]} items
  * @param {string} [containerId]
  */
-export function renderLedgerSummaryCards(summary, containerId = 'ledger-summary-cards') {
+export function renderComponentWearList(items, containerId = 'component-wear-list') {
+  renderWearCards(items, { containerId, actions: true });
+}
+
+/**
+ * @typedef {Object} StatCardMetric
+ * @property {string} label
+ * @property {string} value
+ * @property {string} [valueClass]
+ */
+
+/**
+ * Merender grid kartu metrik ringkasan.
+ * @param {StatCardMetric[]} metrics
+ * @param {string} [containerId]
+ */
+export function renderStatCards(metrics, containerId = 'ledger-summary-cards') {
   const container = document.getElementById(containerId);
-  if (!container || !summary) return;
-
-  const costPerKmText =
-    summary.costPerKm === null ? '—' : `${formatCurrency(summary.costPerKm)}/km`;
-
-  const metrics = [
-    { label: t('ledger.total_cost'), value: formatCurrency(summary.totalCost) },
-    { label: t('ledger.cost_per_km'), value: costPerKmText },
-    { label: t('ledger.entries'), value: formatNumber(summary.entryCount) },
-    { label: t('ledger.avg_cost'), value: formatCurrency(summary.averageCostPerEntry) },
-  ];
+  if (!container || !Array.isArray(metrics) || metrics.length === 0) return;
 
   container.innerHTML = `
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
       ${metrics
         .map(
-          (m) => `
-        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-          <span class="block text-xs text-slate-400">${escapeHtml(m.label)}</span>
-          <strong class="mt-1 block text-base md:text-xl font-bold tabular-nums text-white truncate">
-            ${escapeHtml(m.value)}
+          (metric) => `
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+          <span class="block text-xs text-slate-400">${escapeHtml(metric.label)}</span>
+          <strong class="mt-1.5 block text-lg md:text-2xl font-bold tabular-nums truncate ${metric.valueClass ?? 'text-white'}">
+            ${escapeHtml(metric.value)}
           </strong>
-        </div>`
+        </article>`
         )
         .join('')}
     </div>
   `;
+}
+
+/**
+ * Mengisi opsi kategori komponen dari konstanta tunggal COMPONENT_CATEGORIES.
+ * @param {string} selectId
+ * @param {string} [allLabelKey]
+ */
+export function populateCategoryOptions(selectId, allLabelKey = '') {
+  const select = /** @type {HTMLSelectElement | null} */ (document.getElementById(selectId));
+  if (!select) return;
+
+  const currentValue = select.value;
+  select.innerHTML = [
+    allLabelKey ? `<option value="">${escapeHtml(t(allLabelKey))}</option>` : '',
+    ...COMPONENT_CATEGORIES.map(
+      (category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`
+    ),
+  ].join('');
+
+  if (currentValue) select.value = currentValue;
+}
+
+/**
+ * @param {LedgerSummary} summary
+ * @param {string} [containerId]
+ */
+export function renderLedgerSummaryCards(summary, containerId = 'ledger-summary-cards') {
+  if (!summary) return;
+
+  const costPerKmText =
+    summary.costPerKm === null ? '—' : `${formatCurrency(summary.costPerKm)}/km`;
+
+  renderStatCards(
+    [
+      { label: t('ledger.total_cost'), value: formatCurrency(summary.totalCost) },
+      { label: t('ledger.cost_per_km'), value: costPerKmText, valueClass: 'text-pink-400' },
+      { label: t('ledger.entries'), value: formatNumber(summary.entryCount) },
+      { label: t('ledger.avg_cost'), value: formatCurrency(summary.averageCostPerEntry) },
+    ],
+    containerId
+  );
 }
 
 /**
@@ -390,6 +461,62 @@ export function renderLedgerRecords(entries, containerId = 'ledger-records') {
       </table>
     </div>
   `;
+}
+
+/**
+ * @typedef {import('../domain/maintenance-forecast.js').ServiceForecast} ServiceForecast
+ */
+
+/**
+ * Merender daftar perkiraan servis terdekat.
+ * @param {ServiceForecast[]} items
+ * @param {{ containerId?: string, limit?: number }} [options]
+ */
+export function renderServiceForecast(items, options = {}) {
+  const { containerId = 'dashboard-forecast-list', limit = 0 } = options;
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const list = Array.isArray(items) ? items : [];
+  const visible = limit > 0 ? list.slice(0, limit) : list;
+
+  if (visible.length === 0) {
+    container.innerHTML = buildEmptyState();
+    return;
+  }
+
+  const cardsHtml = visible
+    .map((item) => {
+      const style = STATUS_STYLES[item.status] ?? STATUS_STYLES.good;
+      const etaText =
+        item.daysToService !== null && item.estimatedServiceDate
+          ? `${t('forecast.due_in', { days: formatNumber(item.daysToService) })} · ${formatDate(item.estimatedServiceDate)}`
+          : t('forecast.no_rate');
+
+      return `
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                ${escapeHtml(item.category)}${item.bikeName ? ` · ${escapeHtml(item.bikeName)}` : ''}
+              </span>
+              <h4 class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</h4>
+            </div>
+            <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${style.badgeClass}">
+              ${escapeHtml(t(style.i18nKey))} · ${formatNumber(item.wearPercentage, 0)}%
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-xs text-slate-400 tabular-nums">
+            <span>${escapeHtml(t('garage.remaining', { km: formatNumber(item.kmToService, 0) }))}</span>
+            <span class="font-medium text-slate-200 truncate">${escapeHtml(etaText)}</span>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${cardsHtml}</div>`;
 }
 
 /** @param {string} modalId */

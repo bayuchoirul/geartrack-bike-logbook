@@ -63,6 +63,8 @@ export const DICT = {
     'dashboard.section_recent': 'Aktivitas Terbaru',
     'dashboard.view_ledger': 'Lihat Semua →',
     'dashboard.sync_success': 'Sinkronisasi Strava selesai ({count} aktivitas baru).',
+    'dashboard.section_forecast': 'Perkiraan Servis Berikutnya',
+    'dashboard.forecast_rate': '{km} km/hari ({days} hari)',
 
     'log.title': 'Catat Aktivitas & Servis',
     'log.subtitle': 'Tambahkan sesi bersepeda manual atau catatan perawatan baru.',
@@ -121,6 +123,21 @@ export const DICT = {
     'ledger.field_title': 'Keterangan Item / Servis',
     'ledger.field_cost': 'Biaya (IDR)',
     'ledger.field_distance': 'Odometer Saat Servis (Opsional)',
+    'ledger.matrix_title': 'Status Komponen Berdasarkan Jarak Tempuh',
+    'ledger.matrix_subtitle':
+      'Kalkulasi otomatis dari odometer sepeda, riwayat penggantian terakhir, dan aturan component_rules.',
+    'ledger.matrix_col_component': 'Komponen & Kategori',
+    'ledger.matrix_col_bike': 'Sepeda',
+    'ledger.matrix_col_usage': 'Jarak Terpakai / Batas',
+    'ledger.matrix_col_remaining': 'Sisa Jarak',
+    'ledger.matrix_col_status': 'Status',
+    'ledger.matrix_loading': 'Memuat matriks jarak komponen...',
+    'ledger.matrix_count': '{count} item komponen',
+    'ledger.matrix_empty': 'Tidak ada aturan komponen yang sesuai dengan filter saat ini.',
+    'ledger.matrix_error': 'Gagal memuat aturan komponen: {message}',
+
+    'forecast.due_in': '≈ {days} hari lagi',
+    'forecast.no_rate': 'Catat aktivitas untuk estimasi',
   },
 
   en: {
@@ -176,6 +193,8 @@ export const DICT = {
     'dashboard.section_recent': 'Recent Activities',
     'dashboard.view_ledger': 'View All →',
     'dashboard.sync_success': 'Strava sync complete ({count} new activities).',
+    'dashboard.section_forecast': 'Upcoming Service Forecast',
+    'dashboard.forecast_rate': '{km} km/day ({days} days)',
 
     'log.title': 'Log Activity & Maintenance',
     'log.subtitle': 'Record a manual ride or log a maintenance expense.',
@@ -234,6 +253,21 @@ export const DICT = {
     'ledger.field_title': 'Item / Service Description',
     'ledger.field_cost': 'Cost (IDR)',
     'ledger.field_distance': 'Odometer at Service (Optional)',
+    'ledger.matrix_title': 'Component Status by Distance',
+    'ledger.matrix_subtitle':
+      'Calculated from bike odometer, last replacement history, and component_rules.',
+    'ledger.matrix_col_component': 'Component & Category',
+    'ledger.matrix_col_bike': 'Bike',
+    'ledger.matrix_col_usage': 'Used / Limit',
+    'ledger.matrix_col_remaining': 'Remaining',
+    'ledger.matrix_col_status': 'Status',
+    'ledger.matrix_loading': 'Loading component distance matrix...',
+    'ledger.matrix_count': '{count} components',
+    'ledger.matrix_empty': 'No component rules match the current filters.',
+    'ledger.matrix_error': 'Failed to load component rules: {message}',
+
+    'forecast.due_in': 'in ~{days} days',
+    'forecast.no_rate': 'Log rides to estimate',
   },
 };
 

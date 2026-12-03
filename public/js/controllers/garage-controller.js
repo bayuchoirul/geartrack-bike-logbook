@@ -6,6 +6,7 @@ import {
   closeResponsiveModal,
   escapeHtml,
   openResponsiveModal,
+  populateCategoryOptions,
   renderBikeCards,
   renderComponentWearList,
   setButtonLoading,
@@ -110,6 +111,8 @@ function openComponentForm(comp = null) {
 
 /** @param {{ session: UserSession }} ctx */
 function bindEvents({ session }) {
+  populateCategoryOptions('comp-category');
+
   document.getElementById('filter-garage-bike')?.addEventListener('change', (e) => {
     const select = /** @type {HTMLSelectElement | null} */ (e.target);
     if (!select) return;

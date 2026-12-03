@@ -33,6 +33,7 @@ export function calculateComponentWear(component, currentBikeOdometerKm) {
     category: component.category || 'Service',
     distanceUsedKm,
     remainingKm,
+    lifespanKm,
     wearPercentage,
     status,
     needsAttention,

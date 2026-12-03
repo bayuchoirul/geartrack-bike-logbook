@@ -1,7 +1,7 @@
 // public/js/controllers/log-activity-controller.js
 import { createPageController } from './app-controller.js';
 import { t } from '../core/i18n.js';
-import { escapeHtml, setButtonLoading, showToast } from '../ui/ui-bindings.js';
+import { escapeHtml, populateCategoryOptions, setButtonLoading, showToast } from '../ui/ui-bindings.js';
 import { createActivityLog, createLedgerEntry, fetchUserBikes } from '../services/telemetry-service.js';
 import { parseActivityFile } from '../domain/activity-file-parser.js';
 
@@ -59,6 +59,8 @@ function setFormFieldValue(form, fieldName, value) {
 /** @param {{ session: UserSession }} ctx */
 function bindEvents({ session }) {
   const today = new Date().toISOString().slice(0, 10);
+  populateCategoryOptions('maint-category');
+
   ['ride-date', 'maint-date'].forEach((id) => {
     const input = /** @type {HTMLInputElement | null} */ (document.getElementById(id));
     if (input && !input.value) input.value = today;

@@ -12,7 +12,6 @@ import { getSupabaseClient } from '../core/supabase-client.js';
  * @typedef {import('../types/models.js').LedgerEntryUpsertInput} LedgerEntryUpsertInput
  * @typedef {import('../types/models.js').DashboardSnapshot} DashboardSnapshot
  * @typedef {import('../types/models.js').GarageSnapshot} GarageSnapshot
- * @typedef {import('../types/models.js').LedgerSnapshot} LedgerSnapshot
  *
  * @typedef {Object} ComponentRule
  * @property {string} id
@@ -124,6 +123,36 @@ function assertUserId(userId) {
   }
 }
 
+/**
+ * Menjalankan update (bila `id` ada) atau insert pada tabel milik user.
+ * @param {string} table
+ * @param {string} userId
+ * @param {Record<string, any>} record
+ * @param {string} [id]
+ * @returns {Promise<Record<string, any>>}
+ */
+async function upsertRow(table, userId, record, id) {
+  const supabase = await getSupabaseClient();
+
+  if (id) {
+    const { data, error } = await supabase
+      .from(table)
+      .update(record)
+      .eq('id', id)
+      .eq('user_id', userId)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data;
+  }
+
+  const { data, error } = await supabase.from(table).insert(record).select().single();
+
+  if (error) throw error;
+  return data;
+}
+
 /** @param {string} userId @returns {Promise<Bike[]>} */
 export async function fetchUserBikes(userId) {
   assertUserId(userId);
@@ -204,7 +233,7 @@ export async function fetchDashboardSnapshot(userId) {
   const [bikes, components, activities, ledgerEntries] = await Promise.all([
     fetchUserBikes(userId),
     fetchUserComponents(userId),
-    fetchUserActivities(userId, 20),
+    fetchUserActivities(userId, 90),
     fetchUserLedger(userId),
   ]);
 
@@ -221,27 +250,11 @@ export async function fetchGarageSnapshot(userId) {
   return { bikes, components };
 }
 
-/**
- * @param {string} userId
- * @returns {Promise<LedgerSnapshot & { components: GearComponent[], rules: ComponentRule[] }>}
- */
-export async function fetchLedgerSnapshot(userId) {
-  const [bikes, entries, components, rules] = await Promise.all([
-    fetchUserBikes(userId),
-    fetchUserLedger(userId),
-    fetchUserComponents(userId),
-    fetchComponentRules(),
-  ]);
-
-  return { bikes, entries, components, rules };
-}
-
 /** @param {string} userId @param {BikeUpsertInput} payload @returns {Promise<Bike>} */
 export async function upsertBike(userId, payload) {
   assertUserId(userId);
   if (!payload?.name) throw new Error('Nama sepeda wajib diisi.');
 
-  const supabase = await getSupabaseClient();
   const dbRecord = {
     user_id: userId,
     name: payload.name.trim(),
@@ -250,27 +263,7 @@ export async function upsertBike(userId, payload) {
     is_archived: Boolean(payload.isArchived),
   };
 
-  if (payload.id) {
-    const { data, error } = await supabase
-      .from(TABLES.BIKES)
-      .update(dbRecord)
-      .eq('id', payload.id)
-      .eq('user_id', userId)
-      .select()
-      .single();
-
-    if (error) throw error;
-    return mapBikeFromDb(data);
-  }
-
-  const { data, error } = await supabase
-    .from(TABLES.BIKES)
-    .insert(dbRecord)
-    .select()
-    .single();
-
-  if (error) throw error;
-  return mapBikeFromDb(data);
+  return mapBikeFromDb(await upsertRow(TABLES.BIKES, userId, dbRecord, payload.id));
 }
 
 /** @param {string} userId @param {GearComponentUpsertInput} payload @returns {Promise<GearComponent>} */
@@ -280,7 +273,6 @@ export async function upsertGearComponent(userId, payload) {
     throw new Error('Sepeda dan nama komponen wajib diisi.');
   }
 
-  const supabase = await getSupabaseClient();
   const dbRecord = {
     user_id: userId,
     bike_id: payload.bikeId,
@@ -291,27 +283,9 @@ export async function upsertGearComponent(userId, payload) {
     is_archived: Boolean(payload.isArchived),
   };
 
-  if (payload.id) {
-    const { data, error } = await supabase
-      .from(TABLES.COMPONENTS)
-      .update(dbRecord)
-      .eq('id', payload.id)
-      .eq('user_id', userId)
-      .select()
-      .single();
-
-    if (error) throw error;
-    return mapComponentFromDb(data);
-  }
-
-  const { data, error } = await supabase
-    .from(TABLES.COMPONENTS)
-    .insert(dbRecord)
-    .select()
-    .single();
-
-  if (error) throw error;
-  return mapComponentFromDb(data);
+  return mapComponentFromDb(
+    await upsertRow(TABLES.COMPONENTS, userId, dbRecord, payload.id)
+  );
 }
 
 /** @param {string} componentId @returns {Promise<void>} */
@@ -381,7 +355,6 @@ export async function upsertLedgerEntry(userId, payload) {
     throw new Error('Sepeda dan keterangan transaksi wajib diisi.');
   }
 
-  const supabase = await getSupabaseClient();
   const dbRecord = {
     user_id: userId,
     bike_id: payload.bikeId,
@@ -395,27 +368,7 @@ export async function upsertLedgerEntry(userId, payload) {
         : null,
   };
 
-  if (payload.id) {
-    const { data, error } = await supabase
-      .from(TABLES.LEDGER)
-      .update(dbRecord)
-      .eq('id', payload.id)
-      .eq('user_id', userId)
-      .select()
-      .single();
-
-    if (error) throw error;
-    return mapLedgerFromDb(data);
-  }
-
-  const { data, error } = await supabase
-    .from(TABLES.LEDGER)
-    .insert(dbRecord)
-    .select()
-    .single();
-
-  if (error) throw error;
-  return mapLedgerFromDb(data);
+  return mapLedgerFromDb(await upsertRow(TABLES.LEDGER, userId, dbRecord, payload.id));
 }
 
 /** @param {string} userId @param {LedgerEntryUpsertInput} payload @returns {Promise<LedgerEntry>} */

@@ -105,6 +105,7 @@
  * @property {string} category
  * @property {number} distanceUsedKm
  * @property {number} remainingKm
+ * @property {number} lifespanKm
  * @property {number} wearPercentage
  * @property {WearStatus} status
  * @property {boolean} needsAttention
@@ -117,6 +118,7 @@
  * @property {string} [category]
  * @property {string} [startDate]
  * @property {string} [endDate]
+ * @property {string} [query]
  */
 
 /**
