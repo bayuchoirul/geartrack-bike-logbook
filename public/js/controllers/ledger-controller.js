@@ -12,6 +12,7 @@ import {
   populateCategoryOptions,
   renderLedgerRecords,
   renderLedgerSummaryCards,
+  renderSkeleton,
   setButtonLoading,
   setFormFieldValue,
   showToast,
@@ -235,6 +236,8 @@ function bindEvents({ session }) {
 
   populateCategoryOptions('filter-ledger-category', 'ledger.filter_all_categories');
   populateCategoryOptions('entry-category');
+  renderSkeleton('ledger-summary-cards', { variant: 'stats' });
+  renderSkeleton('ledger-records', { rows: 4, variant: 'table' });
 
   document.getElementById('filter-ledger-bike')?.addEventListener('change', (e) => {
     state.selectedBikeId = /** @type {HTMLSelectElement} */ (e.currentTarget).value;

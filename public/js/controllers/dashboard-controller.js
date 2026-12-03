@@ -10,6 +10,7 @@ import {
   escapeHtml,
   formatDate,
   renderServiceForecast,
+  renderSkeleton,
   renderStatCards,
   renderWearCards,
   setButtonLoading,
@@ -163,6 +164,11 @@ function render() {
 
 /** @param {{ session: UserSession }} ctx */
 function bindEvents({ session }) {
+  renderSkeleton('dashboard-kpi-grid', { variant: 'stats' });
+  renderSkeleton('dashboard-forecast-list', { rows: 2 });
+  renderSkeleton('dashboard-wear-list', { rows: 3 });
+  renderSkeleton('dashboard-recent-activities', { rows: 3 });
+
   document.getElementById('dashboard-bike-filter')?.addEventListener('change', (e) => {
     const select = /** @type {HTMLSelectElement | null} */ (e.target);
     if (!select) return;

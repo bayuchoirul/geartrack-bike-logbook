@@ -35,11 +35,122 @@ export function formatDate(isoDate) {
   }).format(parsed);
 }
 
-/** @param {string} [messageKey] @returns {string} */
-function buildEmptyState(messageKey = 'common.empty') {
+/**
+ * @typedef {Object} EmptyStateOptions
+ * @property {string} [messageKey]
+ * @property {string} [titleKey]
+ * @property {string} [icon]
+ * @property {{ href: string, labelKey: string } | null} [action]
+ */
+
+/**
+ * @param {EmptyStateOptions} [options]
+ * @returns {string}
+ */
+function buildEmptyState(options = {}) {
+  const {
+    messageKey = 'common.empty',
+    titleKey = '',
+    icon = '📭',
+    action = null,
+  } = options;
+
   return `
-    <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center">
-      <p class="text-sm text-slate-400">${escapeHtml(t(messageKey))}</p>
+    <div class="empty-state">
+      <span class="empty-state-icon" aria-hidden="true">${escapeHtml(icon)}</span>
+      ${
+        titleKey
+          ? `<p class="text-sm font-semibold text-slate-200">${escapeHtml(t(titleKey))}</p>`
+          : ''
+      }
+      <p class="max-w-sm text-xs text-slate-400">${escapeHtml(t(messageKey))}</p>
+      ${
+        action
+          ? `<a href="${escapeHtml(action.href)}" class="btn-secondary mt-2">${escapeHtml(t(action.labelKey))}</a>`
+          : ''
+      }
+    </div>
+  `;
+}
+
+/**
+ * Menampilkan placeholder shimmer saat data masih dimuat.
+ * @param {string} containerId
+ * @param {{ rows?: number, variant?: 'list' | 'cards' | 'stats' | 'table' }} [options]
+ */
+export function renderSkeleton(containerId, options = {}) {
+  const { rows = 3, variant = 'list' } = options;
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const count = Math.max(1, Math.min(8, Math.round(rows)));
+
+  if (variant === 'stats') {
+    container.innerHTML = `
+      <div class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4" aria-hidden="true">
+        ${Array.from({ length: 4 })
+          .map(
+            () => `
+          <div class="stat-card space-y-2">
+            <div class="skeleton h-3 w-20"></div>
+            <div class="skeleton h-6 w-24"></div>
+          </div>`
+          )
+          .join('')}
+      </div>
+    `;
+    return;
+  }
+
+  if (variant === 'cards') {
+    container.innerHTML = `
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+        ${Array.from({ length: count })
+          .map(
+            () => `
+          <div class="card space-y-3 p-4">
+            <div class="skeleton h-3 w-24"></div>
+            <div class="skeleton h-4 w-40"></div>
+            <div class="skeleton h-2 w-full"></div>
+            <div class="skeleton h-3 w-32"></div>
+          </div>`
+          )
+          .join('')}
+      </div>
+    `;
+    return;
+  }
+
+  if (variant === 'table') {
+    container.innerHTML = `
+      <div class="card overflow-hidden" aria-hidden="true">
+        ${Array.from({ length: count })
+          .map(
+            () => `
+          <div class="flex items-center gap-4 border-b border-slate-800/70 px-4 py-3.5 last:border-0">
+            <div class="skeleton h-3 w-16"></div>
+            <div class="skeleton h-3 flex-1"></div>
+            <div class="skeleton h-3 w-20"></div>
+          </div>`
+          )
+          .join('')}
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="space-y-3" aria-hidden="true">
+      ${Array.from({ length: count })
+        .map(
+          () => `
+        <div class="card space-y-2.5 p-4">
+          <div class="skeleton h-3 w-28"></div>
+          <div class="skeleton h-4 w-3/5"></div>
+          <div class="skeleton h-2 w-full"></div>
+        </div>`
+        )
+        .join('')}
     </div>
   `;
 }
@@ -56,7 +167,16 @@ export function setButtonLoading(button, isLoading, defaultLabelKey = 'common.sa
   }
   button.classList.toggle('opacity-60', isLoading);
   button.classList.toggle('cursor-not-allowed', isLoading);
-  button.textContent = isLoading ? t('common.loading') : t(defaultLabelKey);
+  button.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+
+  if (isLoading) {
+    button.innerHTML = `
+      <span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true"></span>
+      <span>${escapeHtml(t('common.loading'))}</span>
+    `;
+  } else {
+    button.textContent = t(defaultLabelKey);
+  }
 }
 
 /**
@@ -68,25 +188,38 @@ export function showToast(message, type = 'info') {
   if (existing) existing.remove();
 
   const palette = {
-    success: 'border-emerald-500/40 bg-slate-900 text-emerald-300',
-    error: 'border-rose-500/40 bg-slate-900 text-rose-300',
-    info: 'border-pink-500/40 bg-slate-900 text-slate-100',
+    success: 'border-emerald-500/40 bg-slate-900/95 text-emerald-200',
+    error: 'border-rose-500/40 bg-slate-900/95 text-rose-200',
+    info: 'border-pink-500/40 bg-slate-900/95 text-slate-100',
   };
+
+  const icons = { success: '✓', error: '!', info: 'i' };
 
   const toast = document.createElement('div');
   toast.id = 'geartrack-toast';
-  toast.className = [
-    'fixed z-50 left-4 right-4 bottom-20 md:left-auto md:right-6 md:bottom-6 md:w-96',
-    'rounded-xl border px-4 py-3 text-sm font-medium shadow-xl backdrop-blur transition-opacity',
-    palette[type] ?? palette.info,
-  ].join(' ');
-  toast.textContent = message;
+  toast.className = ['toast', palette[type] ?? palette.info].join(' ');
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  toast.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
+  toast.innerHTML = `
+    <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px] font-bold" aria-hidden="true">
+      ${escapeHtml(icons[type] ?? icons.info)}
+    </span>
+    <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
+    <button type="button" data-toast-close class="shrink-0 rounded-md px-1.5 text-base leading-none opacity-60 transition hover:opacity-100" aria-label="${escapeHtml(t('common.dismiss'))}">×</button>
+  `;
 
   document.body.appendChild(toast);
-  setTimeout(() => {
-    toast.classList.add('opacity-0');
-    setTimeout(() => toast.remove(), 250);
-  }, 3000);
+
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  const dismiss = () => {
+    if (timer) clearTimeout(timer);
+    toast.classList.add('toast-leaving');
+    setTimeout(() => toast.remove(), 200);
+  };
+
+  toast.querySelector('[data-toast-close]')?.addEventListener('click', dismiss);
+  timer = setTimeout(dismiss, 4000);
 }
 
 /**
@@ -110,7 +243,12 @@ export function renderBikeCards(bikes, selectedBikeId = '', containerId = 'bike-
   if (!container) return;
 
   if (!Array.isArray(bikes) || bikes.length === 0) {
-    container.innerHTML = buildEmptyState();
+    container.innerHTML = buildEmptyState({
+      icon: '🚲',
+      titleKey: 'garage.empty_bikes_title',
+      messageKey: 'garage.empty_bikes_body',
+      action: { href: '/garage', labelKey: 'garage.add_bike' },
+    });
     return;
   }
 
@@ -124,13 +262,21 @@ export function renderBikeCards(bikes, selectedBikeId = '', containerId = 'bike-
       return `
         <article
           data-bike-id="${escapeHtml(bike.id)}"
-          class="rounded-2xl border ${borderClass} bg-slate-900/80 p-4 transition flex flex-col justify-between gap-4">
+          role="button"
+          tabindex="0"
+          aria-pressed="${isSelected ? 'true' : 'false'}"
+          aria-label="${escapeHtml(bike.name)}"
+          class="card-interactive flex cursor-pointer flex-col justify-between gap-4 p-4 ${borderClass}">
           <div class="flex items-start justify-between gap-3">
-            <div>
-              <h3 class="text-base font-semibold text-white">${escapeHtml(bike.name)}</h3>
-              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(bike.brandModel || '')}</p>
+            <div class="min-w-0">
+              <h3 class="truncate text-base font-semibold text-white">${escapeHtml(bike.name)}</h3>
+              <p class="mt-0.5 truncate text-xs text-slate-400">${escapeHtml(bike.brandModel || '—')}</p>
             </div>
-            <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium bg-slate-800 text-slate-300">
+            <span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+              bike.isArchived
+                ? 'bg-slate-800 text-slate-400'
+                : 'bg-emerald-500/10 text-emerald-300 ring-1 ring-inset ring-emerald-500/30'
+            }">
               ${escapeHtml(t(bike.isArchived ? 'garage.archived' : 'garage.active'))}
             </span>
           </div>
@@ -145,22 +291,20 @@ export function renderBikeCards(bikes, selectedBikeId = '', containerId = 'bike-
               </span>
             </div>
 
-            <div class="flex items-center gap-1.5">
-              <button
-                type="button"
-                data-action="edit-bike"
-                data-id="${escapeHtml(bike.id)}"
-                class="inline-flex min-h-9 items-center rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800">
-                ${escapeHtml(t('common.edit'))}
-              </button>
-            </div>
+            <button
+              type="button"
+              data-action="edit-bike"
+              data-id="${escapeHtml(bike.id)}"
+              class="inline-flex min-h-9 items-center rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-800">
+              ${escapeHtml(t('common.edit'))}
+            </button>
           </div>
         </article>
       `;
     })
     .join('');
 
-  container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cardsHtml}</div>`;
+  container.innerHTML = `<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">${cardsHtml}</div>`;
 }
 
 /**
@@ -191,7 +335,12 @@ export function renderWearCards(items, options = {}) {
   const visible = limit > 0 ? list.slice(0, limit) : list;
 
   if (visible.length === 0) {
-    container.innerHTML = buildEmptyState();
+    container.innerHTML = buildEmptyState({
+      icon: '🧰',
+      titleKey: 'garage.empty_components_title',
+      messageKey: 'garage.empty_components_body',
+      action: actions ? { href: '/garage', labelKey: 'garage.add_component' } : null,
+    });
     return;
   }
 
@@ -202,27 +351,34 @@ export function renderWearCards(items, options = {}) {
       const barWidth = Math.min(100, Math.max(0, Number(item.wearPercentage) || 0));
 
       return `
-        <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 flex flex-col gap-3">
+        <article class="card flex flex-col gap-3 p-4 transition duration-200 hover:border-slate-700">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                ${escapeHtml(item.category)}
-                ${showBikeName && item.bikeName ? ` · ${escapeHtml(item.bikeName)}` : ''}
+              <span class="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                <span class="h-1.5 w-1.5 shrink-0 rounded-full ${style.barClass}" aria-hidden="true"></span>
+                <span class="truncate">${escapeHtml(item.category)}</span>
+                ${showBikeName && item.bikeName ? `<span class="truncate">· ${escapeHtml(item.bikeName)}</span>` : ''}
               </span>
-              <h4 class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</h4>
+              <h4 class="mt-0.5 truncate text-sm font-semibold text-white">${escapeHtml(item.name)}</h4>
             </div>
             <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${style.badgeClass}">
               ${escapeHtml(t(style.i18nKey))} · ${formatNumber(item.wearPercentage, 0)}%
             </span>
           </div>
 
-          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-300 ${style.barClass}" style="width: ${barWidth}%"></div>
+          <div
+            class="relative h-2 w-full overflow-hidden rounded-full bg-slate-800"
+            role="progressbar"
+            aria-valuenow="${Math.round(barWidth)}"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-label="${escapeHtml(item.name)}">
+            <div class="h-full rounded-full transition-all duration-500 ${style.barClass}" style="width: ${barWidth}%"></div>
           </div>
 
-          <div class="flex items-center justify-between text-xs text-slate-400 tabular-nums">
+          <div class="flex items-center justify-between text-xs tabular-nums text-slate-400">
             <span>${escapeHtml(t('garage.used', { km: formatNumber(item.distanceUsedKm, 0) }))}</span>
-            <span class="font-medium text-slate-200">
+            <span class="font-medium ${item.needsAttention ? 'text-amber-300' : 'text-slate-200'}">
               ${escapeHtml(t('garage.remaining', { km: formatNumber(item.remainingKm, 0) }))}
             </span>
           </div>
@@ -234,14 +390,14 @@ export function renderWearCards(items, options = {}) {
               type="button"
               data-action="edit-component"
               data-id="${escapeHtml(item.id)}"
-              class="inline-flex min-h-9 items-center rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800">
+              class="inline-flex min-h-9 items-center rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-800">
               ${escapeHtml(t('common.edit'))}
             </button>
             <button
               type="button"
               data-action="delete-component"
               data-id="${escapeHtml(item.id)}"
-              class="inline-flex min-h-9 items-center rounded-lg border border-rose-500/30 px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/10">
+              class="inline-flex min-h-9 items-center rounded-lg border border-rose-500/30 px-3 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-500/10">
               ${escapeHtml(t('common.delete'))}
             </button>
           </div>`
@@ -252,7 +408,7 @@ export function renderWearCards(items, options = {}) {
     })
     .join('');
 
-  container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${cardsHtml}</div>`;
+  container.innerHTML = `<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">${cardsHtml}</div>`;
 }
 
 /**
@@ -268,6 +424,8 @@ export function renderComponentWearList(items, containerId = 'component-wear-lis
  * @property {string} label
  * @property {string} value
  * @property {string} [valueClass]
+ * @property {string} [icon]
+ * @property {string} [hint]
  */
 
 /**
@@ -280,15 +438,27 @@ export function renderStatCards(metrics, containerId = 'ledger-summary-cards') {
   if (!container || !Array.isArray(metrics) || metrics.length === 0) return;
 
   container.innerHTML = `
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+    <div class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
       ${metrics
         .map(
           (metric) => `
-        <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-          <span class="block text-xs text-slate-400">${escapeHtml(metric.label)}</span>
-          <strong class="mt-1.5 block text-lg md:text-2xl font-bold tabular-nums truncate ${metric.valueClass ?? 'text-white'}">
+        <article class="stat-card">
+          <div class="flex items-start justify-between gap-2">
+            <span class="block text-xs text-slate-400">${escapeHtml(metric.label)}</span>
+            ${
+              metric.icon
+                ? `<span class="text-sm leading-none opacity-70" aria-hidden="true">${escapeHtml(metric.icon)}</span>`
+                : ''
+            }
+          </div>
+          <strong class="mt-1.5 block truncate text-lg font-bold tabular-nums md:text-2xl ${metric.valueClass ?? 'text-white'}">
             ${escapeHtml(metric.value)}
           </strong>
+          ${
+            metric.hint
+              ? `<span class="mt-1 block truncate text-[11px] text-slate-500">${escapeHtml(metric.hint)}</span>`
+              : ''
+          }
         </article>`
         )
         .join('')}
@@ -385,27 +555,29 @@ export function renderLedgerRecords(entries, containerId = 'ledger-records') {
   if (!container) return;
 
   if (!Array.isArray(entries) || entries.length === 0) {
-    container.innerHTML = buildEmptyState();
+    container.innerHTML = buildEmptyState({
+      icon: '🧾',
+      titleKey: 'ledger.empty_title',
+      messageKey: 'ledger.empty_body',
+      action: { href: '/log-activity', labelKey: 'ledger.add_entry' },
+    });
     return;
   }
 
   const mobileCardsHtml = entries
     .map(
       (entry) => `
-      <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-3">
+      <article class="card space-y-3 p-4 transition duration-200 hover:border-slate-700">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <div class="flex items-center gap-2 text-xs text-slate-400">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
               <span>${formatDate(entry.date)}</span>
-              <span>•</span>
-              <span class="rounded-md bg-slate-800 px-2 py-0.5 text-slate-300">
-                ${escapeHtml(entry.category)}
-              </span>
+              <span class="chip">${escapeHtml(entry.category)}</span>
             </div>
-            <h4 class="mt-1 text-sm font-semibold text-white truncate">${escapeHtml(entry.title)}</h4>
-            <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(entry.bikeName || '')}</p>
+            <h4 class="mt-1 truncate text-sm font-semibold text-white">${escapeHtml(entry.title)}</h4>
+            <p class="mt-0.5 truncate text-xs text-slate-400">${escapeHtml(entry.bikeName || '')}</p>
           </div>
-          <div class="text-right shrink-0 tabular-nums">
+          <div class="shrink-0 text-right tabular-nums">
             <span class="block text-sm font-bold text-pink-400">
               ${formatCurrency(entry.cost)}
             </span>
@@ -422,14 +594,14 @@ export function renderLedgerRecords(entries, containerId = 'ledger-records') {
             type="button"
             data-action="edit-entry"
             data-id="${escapeHtml(entry.id)}"
-            class="inline-flex min-h-9 items-center rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800">
+            class="inline-flex min-h-9 items-center rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-800">
             ${escapeHtml(t('common.edit'))}
           </button>
           <button
             type="button"
             data-action="delete-entry"
             data-id="${escapeHtml(entry.id)}"
-            class="inline-flex min-h-9 items-center rounded-lg border border-rose-500/30 px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/10">
+            class="inline-flex min-h-9 items-center rounded-lg border border-rose-500/30 px-3 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-500/10">
             ${escapeHtml(t('common.delete'))}
           </button>
         </div>
@@ -441,37 +613,35 @@ export function renderLedgerRecords(entries, containerId = 'ledger-records') {
   const desktopRowsHtml = entries
     .map(
       (entry) => `
-      <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition">
-        <td class="py-3.5 px-4 text-xs text-slate-300 whitespace-nowrap">${formatDate(entry.date)}</td>
-        <td class="py-3.5 px-4">
+      <tr class="border-b border-slate-800/80 transition hover:bg-slate-800/40">
+        <td class="whitespace-nowrap px-4 py-3.5 text-xs text-slate-300">${formatDate(entry.date)}</td>
+        <td class="px-4 py-3.5">
           <div class="text-sm font-medium text-white">${escapeHtml(entry.title)}</div>
           <div class="text-xs text-slate-400">${escapeHtml(entry.bikeName || '')}</div>
         </td>
-        <td class="py-3.5 px-4 whitespace-nowrap">
-          <span class="rounded-full bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-300">
-            ${escapeHtml(entry.category)}
-          </span>
+        <td class="whitespace-nowrap px-4 py-3.5">
+          <span class="chip">${escapeHtml(entry.category)}</span>
         </td>
-        <td class="py-3.5 px-4 text-right text-sm tabular-nums text-slate-300 whitespace-nowrap">
+        <td class="whitespace-nowrap px-4 py-3.5 text-right text-sm tabular-nums text-slate-300">
           ${entry.distanceKm ? `${formatNumber(entry.distanceKm, 1)} km` : '—'}
         </td>
-        <td class="py-3.5 px-4 text-right text-sm font-semibold tabular-nums text-pink-400 whitespace-nowrap">
+        <td class="whitespace-nowrap px-4 py-3.5 text-right text-sm font-semibold tabular-nums text-pink-400">
           ${formatCurrency(entry.cost)}
         </td>
-        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+        <td class="whitespace-nowrap px-4 py-3.5 text-right">
           <div class="inline-flex items-center gap-1.5">
             <button
               type="button"
               data-action="edit-entry"
               data-id="${escapeHtml(entry.id)}"
-              class="inline-flex min-h-9 items-center rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800">
+              class="inline-flex min-h-9 items-center rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-800">
               ${escapeHtml(t('common.edit'))}
             </button>
             <button
               type="button"
               data-action="delete-entry"
               data-id="${escapeHtml(entry.id)}"
-              class="inline-flex min-h-9 items-center rounded-lg border border-rose-500/30 px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/10">
+              class="inline-flex min-h-9 items-center rounded-lg border border-rose-500/30 px-3 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-500/10">
               ${escapeHtml(t('common.delete'))}
             </button>
           </div>
@@ -486,16 +656,16 @@ export function renderLedgerRecords(entries, containerId = 'ledger-records') {
       ${mobileCardsHtml}
     </div>
 
-    <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/80">
-      <table class="w-full text-left border-collapse">
+    <div class="hidden overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/80 md:block">
+      <table class="w-full border-collapse text-left">
         <thead>
           <tr class="border-b border-slate-800 bg-slate-900 text-xs uppercase tracking-wider text-slate-400">
-            <th class="py-3 px-4 font-semibold">${escapeHtml(t('ledger.col_date'))}</th>
-            <th class="py-3 px-4 font-semibold">${escapeHtml(t('ledger.col_item'))}</th>
-            <th class="py-3 px-4 font-semibold">${escapeHtml(t('ledger.col_category'))}</th>
-            <th class="py-3 px-4 font-semibold text-right">${escapeHtml(t('ledger.col_distance'))}</th>
-            <th class="py-3 px-4 font-semibold text-right">${escapeHtml(t('ledger.col_cost'))}</th>
-            <th class="py-3 px-4 font-semibold text-right">${escapeHtml(t('ledger.col_actions'))}</th>
+            <th class="px-4 py-3 font-semibold">${escapeHtml(t('ledger.col_date'))}</th>
+            <th class="px-4 py-3 font-semibold">${escapeHtml(t('ledger.col_item'))}</th>
+            <th class="px-4 py-3 font-semibold">${escapeHtml(t('ledger.col_category'))}</th>
+            <th class="px-4 py-3 text-right font-semibold">${escapeHtml(t('ledger.col_distance'))}</th>
+            <th class="px-4 py-3 text-right font-semibold">${escapeHtml(t('ledger.col_cost'))}</th>
+            <th class="px-4 py-3 text-right font-semibold">${escapeHtml(t('ledger.col_actions'))}</th>
           </tr>
         </thead>
         <tbody>${desktopRowsHtml}</tbody>
@@ -522,7 +692,11 @@ export function renderServiceForecast(items, options = {}) {
   const visible = limit > 0 ? list.slice(0, limit) : list;
 
   if (visible.length === 0) {
-    container.innerHTML = buildEmptyState();
+    container.innerHTML = buildEmptyState({
+      icon: '🗓️',
+      titleKey: 'forecast.empty_title',
+      messageKey: 'forecast.empty_body',
+    });
     return;
   }
 
@@ -535,29 +709,32 @@ export function renderServiceForecast(items, options = {}) {
           : t('forecast.no_rate');
 
       return `
-        <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-2.5">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                ${escapeHtml(item.category)}${item.bikeName ? ` · ${escapeHtml(item.bikeName)}` : ''}
+        <article class="card relative overflow-hidden p-4 transition duration-200 hover:border-slate-700">
+          <span class="absolute inset-y-0 left-0 w-1 ${style.barClass}" aria-hidden="true"></span>
+          <div class="space-y-2.5 pl-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <span class="block truncate text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                  ${escapeHtml(item.category)}${item.bikeName ? ` · ${escapeHtml(item.bikeName)}` : ''}
+                </span>
+                <h4 class="truncate text-sm font-semibold text-white">${escapeHtml(item.name)}</h4>
+              </div>
+              <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${style.badgeClass}">
+                ${escapeHtml(t(style.i18nKey))} · ${formatNumber(item.wearPercentage, 0)}%
               </span>
-              <h4 class="text-sm font-semibold text-white truncate">${escapeHtml(item.name)}</h4>
             </div>
-            <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${style.badgeClass}">
-              ${escapeHtml(t(style.i18nKey))} · ${formatNumber(item.wearPercentage, 0)}%
-            </span>
-          </div>
 
-          <div class="flex items-center justify-between gap-2 text-xs text-slate-400 tabular-nums">
-            <span>${escapeHtml(t('garage.remaining', { km: formatNumber(item.kmToService, 0) }))}</span>
-            <span class="font-medium text-slate-200 truncate">${escapeHtml(etaText)}</span>
+            <div class="flex items-center justify-between gap-2 text-xs tabular-nums text-slate-400">
+              <span>${escapeHtml(t('garage.remaining', { km: formatNumber(item.kmToService, 0) }))}</span>
+              <span class="truncate font-medium text-slate-200">${escapeHtml(etaText)}</span>
+            </div>
           </div>
         </article>
       `;
     })
     .join('');
 
-  container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${cardsHtml}</div>`;
+  container.innerHTML = `<div class="grid grid-cols-1 gap-3 md:grid-cols-2">${cardsHtml}</div>`;
 }
 
 /**
@@ -572,7 +749,12 @@ export function renderActivityHistory(activities, options = {}) {
 
   const list = Array.isArray(activities) ? activities : [];
   if (list.length === 0) {
-    container.innerHTML = buildEmptyState();
+    container.innerHTML = buildEmptyState({
+      icon: '🚴',
+      titleKey: 'activities.empty_title',
+      messageKey: 'activities.empty_body',
+      action: { href: '/log-activity', labelKey: 'activities.quick_log' },
+    });
     return;
   }
 
@@ -583,26 +765,26 @@ export function renderActivityHistory(activities, options = {}) {
   const mobileCardsHtml = list
     .map(
       (activity) => `
-      <article class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 space-y-2.5">
+      <article class="card space-y-2.5 p-4 transition duration-200 hover:border-slate-700">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <div class="flex items-center gap-2 text-xs text-slate-400">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
               <span>${formatDate(activity.date)}</span>
               ${
                 bikeNameOf(activity)
-                  ? `<span>•</span><span class="truncate">${escapeHtml(bikeNameOf(activity))}</span>`
+                  ? `<span class="chip">${escapeHtml(bikeNameOf(activity))}</span>`
                   : ''
               }
             </div>
-            <h4 class="mt-1 text-sm font-semibold text-white truncate">${escapeHtml(activity.title)}</h4>
+            <h4 class="mt-1 truncate text-sm font-semibold text-white">${escapeHtml(activity.title)}</h4>
           </div>
           <span class="shrink-0 text-sm font-bold tabular-nums text-pink-400">
             ${formatNumber(activity.distanceKm, 1)} km
           </span>
         </div>
 
-        <div class="flex items-center gap-4 text-xs text-slate-400 tabular-nums">
-          <span>${escapeHtml(formatDuration(activity.durationMinutes))}</span>
+        <div class="flex items-center gap-4 text-xs tabular-nums text-slate-400">
+          <span>⏱ ${escapeHtml(formatDuration(activity.durationMinutes))}</span>
           <span>↑ ${formatNumber(activity.elevationGainM)} m</span>
         </div>
       </article>
@@ -613,19 +795,19 @@ export function renderActivityHistory(activities, options = {}) {
   const desktopRowsHtml = list
     .map(
       (activity) => `
-      <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition">
-        <td class="py-3.5 px-4 text-xs text-slate-300 whitespace-nowrap">${formatDate(activity.date)}</td>
-        <td class="py-3.5 px-4">
+      <tr class="border-b border-slate-800/80 transition hover:bg-slate-800/40">
+        <td class="whitespace-nowrap px-4 py-3.5 text-xs text-slate-300">${formatDate(activity.date)}</td>
+        <td class="px-4 py-3.5">
           <div class="text-sm font-medium text-white">${escapeHtml(activity.title)}</div>
           <div class="text-xs text-slate-400">${escapeHtml(bikeNameOf(activity))}</div>
         </td>
-        <td class="py-3.5 px-4 text-right text-sm font-semibold tabular-nums text-pink-400 whitespace-nowrap">
+        <td class="whitespace-nowrap px-4 py-3.5 text-right text-sm font-semibold tabular-nums text-pink-400">
           ${formatNumber(activity.distanceKm, 1)} km
         </td>
-        <td class="py-3.5 px-4 text-right text-sm tabular-nums text-slate-300 whitespace-nowrap">
+        <td class="whitespace-nowrap px-4 py-3.5 text-right text-sm tabular-nums text-slate-300">
           ${escapeHtml(formatDuration(activity.durationMinutes))}
         </td>
-        <td class="py-3.5 px-4 text-right text-sm tabular-nums text-slate-300 whitespace-nowrap">
+        <td class="whitespace-nowrap px-4 py-3.5 text-right text-sm tabular-nums text-slate-300">
           ${formatNumber(activity.elevationGainM)} m
         </td>
       </tr>
@@ -638,15 +820,15 @@ export function renderActivityHistory(activities, options = {}) {
       ${mobileCardsHtml}
     </div>
 
-    <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/80">
-      <table class="w-full text-left border-collapse">
+    <div class="hidden overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/80 md:block">
+      <table class="w-full border-collapse text-left">
         <thead>
           <tr class="border-b border-slate-800 bg-slate-900 text-xs uppercase tracking-wider text-slate-400">
-            <th class="py-3 px-4 font-semibold">${escapeHtml(t('activities.col_date'))}</th>
-            <th class="py-3 px-4 font-semibold">${escapeHtml(t('activities.col_title'))}</th>
-            <th class="py-3 px-4 font-semibold text-right">${escapeHtml(t('activities.col_distance'))}</th>
-            <th class="py-3 px-4 font-semibold text-right">${escapeHtml(t('activities.col_duration'))}</th>
-            <th class="py-3 px-4 font-semibold text-right">${escapeHtml(t('activities.col_elevation'))}</th>
+            <th class="px-4 py-3 font-semibold">${escapeHtml(t('activities.col_date'))}</th>
+            <th class="px-4 py-3 font-semibold">${escapeHtml(t('activities.col_title'))}</th>
+            <th class="px-4 py-3 text-right font-semibold">${escapeHtml(t('activities.col_distance'))}</th>
+            <th class="px-4 py-3 text-right font-semibold">${escapeHtml(t('activities.col_duration'))}</th>
+            <th class="px-4 py-3 text-right font-semibold">${escapeHtml(t('activities.col_elevation'))}</th>
           </tr>
         </thead>
         <tbody>${desktopRowsHtml}</tbody>
@@ -666,7 +848,11 @@ export function renderMonthlyDistanceChart(series, containerId = 'activities-tre
 
   const points = Array.isArray(series) ? series : [];
   if (points.length === 0) {
-    container.innerHTML = buildEmptyState();
+    container.innerHTML = buildEmptyState({
+      icon: '📈',
+      titleKey: 'activities.empty_trend_title',
+      messageKey: 'activities.empty_trend_body',
+    });
     return;
   }
 
@@ -682,12 +868,12 @@ export function renderMonthlyDistanceChart(series, containerId = 'activities-tre
       );
 
       return `
-        <div class="flex-1 min-w-0 flex flex-col items-center justify-end gap-1.5 h-full">
+        <div class="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
           <span class="text-[10px] font-medium tabular-nums text-slate-300">
             ${distanceKm > 0 ? formatNumber(distanceKm) : ''}
           </span>
           <div
-            class="w-full max-w-[42px] rounded-t-md bg-pink-500/80 hover:bg-pink-400 transition-all duration-300"
+            class="w-full max-w-[42px] rounded-t-md bg-gradient-to-t from-pink-600 to-pink-400 transition-all duration-500 hover:from-pink-500 hover:to-pink-300"
             style="height: ${height}%"
             title="${escapeHtml(`${monthLabel}: ${formatNumber(distanceKm, 1)} km · ${t('activities.count', { count: point.rideCount })}`)}"></div>
           <span class="text-[10px] uppercase tracking-wide text-slate-500">${escapeHtml(monthLabel)}</span>
@@ -697,8 +883,8 @@ export function renderMonthlyDistanceChart(series, containerId = 'activities-tre
     .join('');
 
   container.innerHTML = `
-    <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
-      <div class="flex items-end gap-2 h-40">${barsHtml}</div>
+    <div class="card p-4">
+      <div class="flex h-40 items-end gap-2 border-b border-slate-800/80 pb-1">${barsHtml}</div>
     </div>
   `;
 }

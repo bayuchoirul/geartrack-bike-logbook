@@ -9,6 +9,7 @@ import {
   populateCategoryOptions,
   renderBikeCards,
   renderComponentWearList,
+  renderSkeleton,
   setButtonLoading,
   setFormFieldValue,
   showToast,
@@ -108,6 +109,8 @@ function openComponentForm(comp = null) {
 /** @param {{ session: UserSession }} ctx */
 function bindEvents({ session }) {
   populateCategoryOptions('comp-category');
+  renderSkeleton('bike-list', { rows: 2, variant: 'cards' });
+  renderSkeleton('component-wear-list', { rows: 3, variant: 'cards' });
 
   document.getElementById('filter-garage-bike')?.addEventListener('change', (e) => {
     const select = /** @type {HTMLSelectElement | null} */ (e.target);

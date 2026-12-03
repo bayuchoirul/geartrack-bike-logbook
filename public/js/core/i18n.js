@@ -34,6 +34,9 @@ export const DICT = {
     'common.saved_success': 'Data berhasil disimpan.',
     'common.deleted_success': 'Data berhasil dihapus.',
     'common.confirm_delete': 'Hapus data ini secara permanen?',
+    'common.dismiss': 'Tutup notifikasi',
+    'common.skip_to_content': 'Lompat ke konten utama',
+    'common.main_nav': 'Navigasi utama',
 
     'status.good': 'Prima',
     'status.warning': 'Perlu Cek',
@@ -94,6 +97,10 @@ export const DICT = {
     'activities.col_duration': 'Durasi',
     'activities.col_elevation': 'Elevasi',
     'activities.avg_distance': 'Rata-rata {km} km / aktivitas',
+    'activities.empty_title': 'Belum ada aktivitas',
+    'activities.empty_body': 'Catat sesi bersepeda pertama Anda untuk melihat tren jarak dan statistik berkendara.',
+    'activities.empty_trend_title': 'Belum ada tren',
+    'activities.empty_trend_body': 'Grafik akan muncul setelah ada aktivitas pada rentang waktu yang dipilih.',
 
     'log.title': 'Catat Aktivitas & Servis',
     'log.subtitle': 'Tambahkan sesi bersepeda manual atau catatan perawatan baru.',
@@ -131,6 +138,10 @@ export const DICT = {
     'garage.field_comp_name': 'Nama Komponen',
     'garage.field_installed_km': 'Odometer Saat Pasang (km)',
     'garage.field_lifespan_km': 'Target Umur Pakai (km)',
+    'garage.empty_bikes_title': 'Belum ada sepeda',
+    'garage.empty_bikes_body': 'Tambahkan sepeda pertama Anda untuk mulai memantau odometer dan keausan komponen.',
+    'garage.empty_components_title': 'Belum ada komponen',
+    'garage.empty_components_body': 'Pasang komponen pada sepeda ini agar batas keausannya bisa dihitung otomatis.',
 
     'ledger.title': 'Buku Biaya & Riwayat',
     'ledger.subtitle': 'Catatan perawatan, suku cadang, dan rasio cost-per-km.',
@@ -164,9 +175,13 @@ export const DICT = {
     'ledger.matrix_count': '{count} item komponen',
     'ledger.matrix_empty': 'Tidak ada aturan komponen yang sesuai dengan filter saat ini.',
     'ledger.matrix_error': 'Gagal memuat aturan komponen: {message}',
+    'ledger.empty_title': 'Belum ada transaksi',
+    'ledger.empty_body': 'Catat biaya servis atau suku cadang pertama Anda untuk melihat rasio cost-per-km.',
 
     'forecast.due_in': '≈ {days} hari lagi',
     'forecast.no_rate': 'Catat aktivitas untuk estimasi',
+    'forecast.empty_title': 'Semua komponen aman',
+    'forecast.empty_body': 'Belum ada komponen yang mendekati batas servis. Terus catat aktivitas agar estimasi tetap akurat.',
   },
 
   en: {
@@ -193,6 +208,9 @@ export const DICT = {
     'common.saved_success': 'Saved successfully.',
     'common.deleted_success': 'Deleted successfully.',
     'common.confirm_delete': 'Delete this record permanently?',
+    'common.dismiss': 'Dismiss notification',
+    'common.skip_to_content': 'Skip to main content',
+    'common.main_nav': 'Main navigation',
 
     'status.good': 'Good',
     'status.warning': 'Check Soon',
@@ -253,6 +271,10 @@ export const DICT = {
     'activities.col_duration': 'Duration',
     'activities.col_elevation': 'Elevation',
     'activities.avg_distance': 'Avg {km} km / ride',
+    'activities.empty_title': 'No rides yet',
+    'activities.empty_body': 'Log your first ride to see distance trends and riding statistics.',
+    'activities.empty_trend_title': 'No trend yet',
+    'activities.empty_trend_body': 'The chart appears once there are rides in the selected time range.',
 
     'log.title': 'Log Activity & Maintenance',
     'log.subtitle': 'Record a manual ride or log a maintenance expense.',
@@ -290,6 +312,10 @@ export const DICT = {
     'garage.field_comp_name': 'Component Name',
     'garage.field_installed_km': 'Installed at Odometer (km)',
     'garage.field_lifespan_km': 'Target Lifespan (km)',
+    'garage.empty_bikes_title': 'No bikes yet',
+    'garage.empty_bikes_body': 'Add your first bike to start tracking odometer and component wear.',
+    'garage.empty_components_title': 'No components yet',
+    'garage.empty_components_body': 'Install a component on this bike so its wear limit can be calculated automatically.',
 
     'ledger.title': 'Cost & Service Ledger',
     'ledger.subtitle': 'Maintenance history, parts spending, and cost-per-km.',
@@ -323,9 +349,13 @@ export const DICT = {
     'ledger.matrix_count': '{count} components',
     'ledger.matrix_empty': 'No component rules match the current filters.',
     'ledger.matrix_error': 'Failed to load component rules: {message}',
+    'ledger.empty_title': 'No expenses yet',
+    'ledger.empty_body': 'Log your first service or parts expense to see the cost-per-km ratio.',
 
     'forecast.due_in': 'in ~{days} days',
     'forecast.no_rate': 'Log rides to estimate',
+    'forecast.empty_title': 'All components healthy',
+    'forecast.empty_body': 'No component is close to its service limit. Keep logging rides so the estimate stays accurate.',
   },
 };
 

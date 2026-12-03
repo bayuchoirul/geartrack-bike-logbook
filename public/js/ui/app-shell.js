@@ -23,6 +23,16 @@ function isCurrentRoute(href) {
   return path === href;
 }
 
+/** @param {unknown} raw @returns {string} */
+function escapeShell(raw) {
+  return String(raw ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
 /** @param {AppShellOptions} [options] */
 export function initAppShell(options = {}) {
   const { showNav = true, onLogout } = options;
@@ -35,11 +45,9 @@ export function initAppShell(options = {}) {
   const desktopLinks = showNav
     ? NAV_ITEMS.map((item) => {
         const active = isCurrentRoute(item.href);
-        const cls = active
-          ? 'bg-pink-600 text-white'
-          : 'text-slate-300 hover:bg-slate-800 hover:text-white';
+        const cls = active ? 'nav-link nav-link-active' : 'nav-link nav-link-idle';
         return `
-          <a href="${item.href}" class="px-3 py-2 rounded-lg text-sm font-medium transition ${cls}">
+          <a href="${item.href}" class="${cls}"${active ? ' aria-current="page"' : ''}>
             <span data-i18n="${item.key}">${t(item.key)}</span>
           </a>`;
       }).join('')
@@ -48,10 +56,12 @@ export function initAppShell(options = {}) {
   const mobileLinks = showNav
     ? NAV_ITEMS.map((item) => {
         const active = isCurrentRoute(item.href);
-        const cls = active ? 'text-pink-500 font-semibold' : 'text-slate-400';
+        const cls = active
+          ? 'mobile-nav-link mobile-nav-link-active text-pink-400'
+          : 'mobile-nav-link text-slate-400 hover:text-slate-200';
         return `
-          <a href="${item.href}" class="flex flex-col items-center justify-center gap-0.5 flex-1 min-h-[3.5rem] py-1.5 text-[10px] font-medium leading-tight ${cls}">
-            <span class="text-base leading-none">${item.icon}</span>
+          <a href="${item.href}" class="${cls}"${active ? ' aria-current="page"' : ''}>
+            <span class="text-base leading-none" aria-hidden="true">${item.icon}</span>
             <span data-i18n="${item.key}">${t(item.key)}</span>
           </a>`;
       }).join('')
@@ -59,29 +69,33 @@ export function initAppShell(options = {}) {
 
   const logoutBtn = showNav
     ? `<button type="button" id="shell-btn-logout" data-i18n="common.logout"
-        class="rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        class="inline-flex min-h-9 items-center rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white">
         ${t('common.logout')}
       </button>`
     : '';
 
   mount.innerHTML = `
-    <header class="sticky top-0 z-40 pt-safe bg-slate-900/95 backdrop-blur border-b border-slate-800">
-      <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-        <a href="${showNav ? '/' : '/login'}" class="font-bold tracking-tight text-white flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-pink-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">
+      ${escapeShell(t('common.skip_to_content'))}
+    </a>
+
+    <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/95 pt-safe backdrop-blur">
+      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
+        <a href="${showNav ? '/' : '/login'}" class="flex items-center gap-2 font-bold tracking-tight text-white">
+          <span class="h-2.5 w-2.5 rounded-full bg-pink-500" aria-hidden="true"></span>
           <span>GearTrack</span>
         </a>
 
-        ${showNav ? `<nav class="hidden md:flex items-center gap-1">${desktopLinks}</nav>` : ''}
+        ${showNav ? `<nav class="hidden items-center gap-1 md:flex" aria-label="${escapeShell(t('common.main_nav'))}">${desktopLinks}</nav>` : ''}
 
         <div class="flex items-center gap-2">
-          <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700" role="group" aria-label="Language">
-            <button type="button" data-set-lang="id"
-              class="px-2.5 py-1 text-xs font-semibold rounded-md transition ${
+          <div class="inline-flex rounded-lg border border-slate-700 bg-slate-800 p-0.5" role="group" aria-label="Language">
+            <button type="button" data-set-lang="id" aria-pressed="${currentLang === 'id' ? 'true' : 'false'}"
+              class="min-h-7 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                 currentLang === 'id' ? 'bg-pink-600 text-white' : 'text-slate-400 hover:text-white'
               }">ID</button>
-            <button type="button" data-set-lang="en"
-              class="px-2.5 py-1 text-xs font-semibold rounded-md transition ${
+            <button type="button" data-set-lang="en" aria-pressed="${currentLang === 'en' ? 'true' : 'false'}"
+              class="min-h-7 rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                 currentLang === 'en' ? 'bg-pink-600 text-white' : 'text-slate-400 hover:text-white'
               }">EN</button>
           </div>
@@ -92,7 +106,7 @@ export function initAppShell(options = {}) {
 
     ${
       showNav
-        ? `<nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur border-t border-slate-800 flex pb-safe">
+        ? `<nav class="fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-800 bg-slate-900/95 pb-safe backdrop-blur md:hidden" aria-label="${escapeShell(t('common.main_nav'))}">
             ${mobileLinks}
           </nav>`
         : ''

@@ -11,6 +11,7 @@ import {
   escapeHtml,
   renderActivityHistory,
   renderMonthlyDistanceChart,
+  renderSkeleton,
   renderStatCards,
 } from '../ui/ui-bindings.js';
 import { fetchUserActivities, fetchUserBikes } from '../services/telemetry-service.js';
@@ -134,6 +135,10 @@ function render() {
 
 /** @param {{ session: UserSession }} ctx */
 function bindEvents({ session: _session }) {
+  renderSkeleton('activities-summary-cards', { variant: 'stats' });
+  renderSkeleton('activities-trend', { rows: 1 });
+  renderSkeleton('activities-list', { rows: 4 });
+
   document.getElementById('activities-bike-filter')?.addEventListener('change', (event) => {
     const select = /** @type {HTMLSelectElement | null} */ (event.target);
     if (!select) return;
